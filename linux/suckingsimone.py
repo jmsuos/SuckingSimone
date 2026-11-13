@@ -26,6 +26,8 @@ from gi.repository import Gdk, GdkPixbuf, GLib, GObject, Gtk, Pango  # noqa: E40
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ss_core as core  # noqa: E402
+import ss_i18n  # noqa: E402
+from ss_i18n import T  # noqa: E402
 
 APP = 'Sucking Simone'
 VERSION = '1.0'
@@ -198,8 +200,9 @@ class App:
         self.busy = False
         self.cancel = threading.Event()
         self.opt = {'age_filter': True, 'secure': False, 'snapshot_before_fix': False, 'auto_close': False,
-                    'exclusions': [], 'selected': None}
+                    'exclusions': [], 'selected': None, 'lang': 'auto'}
         self.load_settings()
+        ss_i18n.set_lang(ss_i18n.resolve(self.opt.get('lang', 'auto')))
         self.items = core.build_items()
         self.loaded = set()
 
@@ -207,7 +210,7 @@ class App:
         prov.load_from_data(CSS)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-        self.win = Gtk.Window(title='%s %s - zuigt je pc schoon' % (APP, VERSION))
+        self.win = Gtk.Window(title=T('%s %s - zuigt je pc schoon') % (APP, VERSION))
         self.win.get_style_context().add_class('ss-win')
         self.win.set_default_size(1180, 760)
         self.win.set_position(Gtk.WindowPosition.CENTER)
@@ -227,7 +230,7 @@ class App:
         # statusbalk
         sb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         sb.get_style_context().add_class('ss-status')
-        self.lbl_status = Gtk.Label(label='Gereed', xalign=0)
+        self.lbl_status = Gtk.Label(label=T('Gereed'), xalign=0)
         self.lbl_status.set_ellipsize(Pango.EllipsizeMode.END)
         self.pb = Gtk.ProgressBar()
         self.pb.set_size_request(220, -1)
@@ -318,7 +321,7 @@ class App:
 
     def ask_text(self, text, default=''):
         d = Gtk.Dialog(title=APP, transient_for=self.win, modal=True)
-        d.add_buttons('Annuleren', Gtk.ResponseType.CANCEL, 'OK', Gtk.ResponseType.OK)
+        d.add_buttons(T('Annuleren'), Gtk.ResponseType.CANCEL, 'OK', Gtk.ResponseType.OK)
         d.set_default_response(Gtk.ResponseType.OK)
         box = d.get_content_area()
         box.set_spacing(8)
@@ -335,8 +338,8 @@ class App:
 
     def choose(self, folder=True, start=None):
         action = Gtk.FileChooserAction.SELECT_FOLDER if folder else Gtk.FileChooserAction.OPEN
-        d = Gtk.FileChooserDialog(title='Kies een map' if folder else 'Kies een bestand', transient_for=self.win, action=action)
-        d.add_buttons('Annuleren', Gtk.ResponseType.CANCEL, 'Kiezen', Gtk.ResponseType.OK)
+        d = Gtk.FileChooserDialog(title=T('Kies een map') if folder else T('Kies een bestand'), transient_for=self.win, action=action)
+        d.add_buttons(T('Annuleren'), Gtk.ResponseType.CANCEL, T('Kiezen'), Gtk.ResponseType.OK)
         if start and os.path.isdir(start):
             d.set_current_folder(start)
         r = d.run()
@@ -360,7 +363,7 @@ class App:
 
     def bg(self, work, done=None):
         if self.busy:
-            self.info('Er loopt al een taak. Wacht tot die klaar is (of klik op Stoppen).')
+            self.info(T('Er loopt al een taak. Wacht tot die klaar is (of klik op Stoppen).'))
             return
         self.busy = True
         self.cancel.clear()
@@ -374,7 +377,7 @@ class App:
             if gw:
                 gw.set_cursor(None)
             if err:
-                self.warn('Er ging iets mis:\n%s' % err)
+                self.warn(T('Er ging iets mis:\n%s') % err)
             elif done:
                 done(res)
             return False
@@ -391,10 +394,10 @@ class App:
 
     def terminal(self, lines, done=None, title=APP):
         if not core.terminal_command('/tmp/x'):
-            self.warn('Geen terminalprogramma gevonden (bijvoorbeeld gnome-terminal of xterm).')
+            self.warn(T('Geen terminalprogramma gevonden (bijvoorbeeld gnome-terminal of xterm).'))
             return
-        self.status('Bezig in het terminalvenster...')
-        self.bg(lambda: core.run_in_terminal(lines, title), lambda r: (self.status('Gereed'), done and done()))
+        self.status(T('Bezig in het terminalvenster...'))
+        self.bg(lambda: core.run_in_terminal(lines, title), lambda r: (self.status(T('Gereed')), done and done()))
 
     # ---- instellingen ----
     def load_settings(self):
@@ -422,15 +425,15 @@ class App:
         return False
 
     def on_main_switch(self, nb, page, num):
-        if nb.get_tab_label_text(page) == 'Extra' and 'programs' not in self.loaded:
-            self.loaded.update(('programs', "Programma's verwijderen"))
+        if nb.get_tab_label_text(page) == T('Extra') and 'programs' not in self.loaded:
+            self.loaded.update(('programs', T("Programma's verwijderen")))
             GLib.idle_add(self.refresh_programs)
 
     # =================================================================
     #  Tab: Overzicht
     # =================================================================
     def build_home(self):
-        pg = self.page(self.nb, 'Overzicht')
+        pg = self.page(self.nb, T('Overzicht'))
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=30)
         row.set_border_width(20)
         pg.pack_start(row, True, True, 0)
@@ -446,26 +449,26 @@ class App:
         right.set_valign(Gtk.Align.CENTER)
         row.pack_start(right, True, True, 0)
         right.pack_start(self.lbl(APP, 'ss-title'), False, False, 0)
-        right.pack_start(self.lbl('Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.', 'ss-sub'), False, False, 0)
+        right.pack_start(self.lbl(T('Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.'), 'ss-sub'), False, False, 0)
         right.pack_start(self.lbl(core.system_info()), False, False, 6)
         bb = self.bar()
-        self.btn_health = self.btn('Snelle controle uitvoeren', self.health_check, 220)
-        self.btn_home_clean = self.btn('Rommel opschonen', self.home_clean, 170)
+        self.btn_health = self.btn(T('Snelle controle uitvoeren'), self.health_check, 220)
+        self.btn_home_clean = self.btn(T('Rommel opschonen'), self.home_clean, 170)
         self.btn_home_clean.set_sensitive(False)
         self.pack(bb, [self.btn_health, self.btn_home_clean])
         right.pack_start(bb, False, False, 8)
-        self.lbl_health = self.lbl('Klik op "Snelle controle uitvoeren" voor een overzicht van rommel, opstartprogramma\'s, updates en schijfruimte.', 'ss-health', wrap=True)
+        self.lbl_health = self.lbl(T('Klik op "Snelle controle uitvoeren" voor een overzicht van rommel, opstartprogramma\'s, updates en schijfruimte.'), 'ss-health', wrap=True)
         right.pack_start(self.lbl_health, False, False, 0)
 
     def health_check(self):
         def after_junk(total):
             def work():
-                lines = ['Rommel (geselecteerde onderdelen):   %s' % core.fmt_size(total)]
-                self.status("Opstartprogramma's tellen...")
+                lines = [T('Rommel (geselecteerde onderdelen):   %s') % core.fmt_size(total)]
+                self.status(T("Opstartprogramma's tellen..."))
                 st = core.startup_entries()
                 a = len([e for e in st if e['enabled'] and e['kind'] == 'autostart'])
                 s = len([e for e in st if e['enabled'] and e['kind'] == 'systemd'])
-                lines.append("Opstartprogramma's ingeschakeld:   %d  (plus %d gebruikersservices)" % (a, s))
+                lines.append(T("Opstartprogramma's ingeschakeld:   %d  (plus %d gebruikersservices)") % (a, s))
                 seen = set()
                 for m in core.list_mounts():
                     if m['mount'] in ('/', core.home()) or core.home().startswith(m['mount'] + '/') and m['mount'] != '/':
@@ -473,12 +476,12 @@ class App:
                             continue
                         seen.add(m['mount'])
                         pct = int(round(100.0 * m['free'] / m['total'])) if m['total'] else 0
-                        lines.append('Station %s   %s vrij van %s (%d%%)%s' % (m['mount'], core.fmt_size(m['free']), core.fmt_size(m['total']), pct,
-                                                                             '  <- weinig ruimte!' if pct < 10 else ''))
-                lines.append('Timeshift (systeemherstel):   %s' % ('geïnstalleerd' if core.have('timeshift') else 'niet geïnstalleerd'))
-                self.status('Software-updates zoeken...')
+                        lines.append(T('Station %s   %s vrij van %s (%d%%)%s') % (m['mount'], core.fmt_size(m['free']), core.fmt_size(m['total']), pct,
+                                                                             T('  <- weinig ruimte!') if pct < 10 else ''))
+                lines.append(T('Timeshift (systeemherstel):   %s') % (T('geïnstalleerd') if core.have('timeshift') else T('niet geïnstalleerd')))
+                self.status(T('Software-updates zoeken...'))
                 ups = core.list_updates()
-                lines.append('Software-updates beschikbaar:   %d' % len(ups))
+                lines.append(T('Software-updates beschikbaar:   %d') % len(ups))
                 return lines, ups, total
 
             def done(res):
@@ -486,7 +489,7 @@ class App:
                 self.lbl_health.set_text('\n'.join(lines))
                 self.fill_updates(ups)
                 self.btn_home_clean.set_sensitive(total > 0)
-                self.status('Snelle controle voltooid')
+                self.status(T('Snelle controle voltooid'))
             self.bg(work, done)
         self.clean_run(analyze=True, quiet=True, done_cb=after_junk)
 
@@ -498,19 +501,19 @@ class App:
     #  Tab: Opschonen
     # =================================================================
     def build_clean(self):
-        pg = self.page(self.nb, 'Opschonen')
+        pg = self.page(self.nb, T('Opschonen'))
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         paned.set_position(340)
-        self.tree_clean = LV([('Onderdeel', 300, 's')], check=True, tree=True, on_toggle=self.on_clean_toggle)
+        self.tree_clean = LV([(T('Onderdeel'), 300, 's')], check=True, tree=True, on_toggle=self.on_clean_toggle)
         self.tree_clean.view.set_headers_visible(False)
-        self.lv_clean = LV([('Onderdeel', 330, 's'), ('Bestanden', 90, 'n'), ('Grootte', 110, 'n'), ('Resultaat', 260, 's')])
+        self.lv_clean = LV([(T('Onderdeel'), 330, 's'), (T('Bestanden'), 90, 'n'), (T('Grootte'), 110, 'n'), (T('Resultaat'), 260, 's')])
         paned.pack1(self.tree_clean.widget, False, False)
         paned.pack2(self.lv_clean.widget, True, False)
         pg.pack_start(paned, True, True, 0)
         b = self.bar()
         self.lbl_clean = self.lbl('')
-        self.pack(b, [self.btn('Analyseren', lambda: self.clean_run(True), 120), self.btn('Opschonen', lambda: self.clean_run(False), 120),
-                      self.btn('Standaardselectie', lambda: self.fill_clean_tree(True), 140), self.lbl_clean])
+        self.pack(b, [self.btn(T('Analyseren'), lambda: self.clean_run(True), 120), self.btn(T('Opschonen'), lambda: self.clean_run(False), 120),
+                      self.btn(T('Standaardselectie'), lambda: self.fill_clean_tree(True), 140), self.lbl_clean])
         pg.pack_start(b, False, False, 0)
         self.fill_clean_tree()
 
@@ -525,14 +528,14 @@ class App:
         for c in cats:
             kids = [i for i in self.items if i.cat == c]
             states = [(i.key in sel) if sel is not None else i.default for i in kids]
-            parent = t.add([c], None, checked=all(states))
+            parent = t.add([T(c)], None, checked=all(states))
             for i, s in zip(kids, states):
-                t.add([i.name], i, checked=s, parent=parent)
+                t.add([T(i.name)], i, checked=s, parent=parent)
         t.view.expand_all()
 
     def on_clean_toggle(self, item, new):
         if new and item.warn:
-            return self.ok_cancel(item.warn)
+            return self.ok_cancel(T(item.warn))
         return True
 
     def resolve_running(self, items):
@@ -547,8 +550,8 @@ class App:
             r = Gtk.ResponseType.YES
         else:
             d = Gtk.MessageDialog(transient_for=self.win, modal=True, message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE, text=APP)
-            d.format_secondary_text("De volgende programma's zijn nog geopend: %s\n\nWil je ze sluiten zodat ze ook opgeschoond kunnen worden?" % names)
-            d.add_buttons('Annuleren', Gtk.ResponseType.CANCEL, 'Overslaan', Gtk.ResponseType.NO, 'Sluiten en opschonen', Gtk.ResponseType.YES)
+            d.format_secondary_text(T("De volgende programma's zijn nog geopend: %s\n\nWil je ze sluiten zodat ze ook opgeschoond kunnen worden?") % names)
+            d.add_buttons(T('Annuleren'), Gtk.ResponseType.CANCEL, T('Overslaan'), Gtk.ResponseType.NO, T('Sluiten en opschonen'), Gtk.ResponseType.YES)
             r = d.run()
             d.destroy()
         if r == Gtk.ResponseType.YES:
@@ -568,12 +571,12 @@ class App:
         items = self.tree_clean.checked()
         if not items:
             if not quiet:
-                self.info('Vink eerst een of meer onderdelen aan.')
+                self.info(T('Vink eerst een of meer onderdelen aan.'))
             elif done_cb:
                 done_cb(0)
             return
         if not analyze:
-            if not quiet and not self.confirm('Weet je zeker dat je %d onderdelen wilt opschonen?\nVerwijderde bestanden komen niet in de prullenbak.' % len(items)):
+            if not quiet and not self.confirm(T('Weet je zeker dat je %d onderdelen wilt opschonen?\nVerwijderde bestanden komen niet in de prullenbak.') % len(items)):
                 return
             items = self.resolve_running(items)
             if items is None:
@@ -593,9 +596,9 @@ class App:
             total = len(items)
             for k, it in enumerate(user):
                 self.progress(k + 1, total)
-                self.status('%s: %s - %s' % ('Analyseren' if analyze else 'Opschonen', it.cat, it.name))
+                self.status('%s: %s - %s' % (T('Analyseren') if analyze else T('Opschonen'), T(it.cat), T(it.name)))
                 if it.gui:
-                    r = {'bytes': -1, 'files': None, 'failed': 0, 'status': 'Wordt opgeschoond' if analyze else 'Uitgevoerd'}
+                    r = {'bytes': -1, 'files': None, 'failed': 0, 'status': T('Wordt opgeschoond') if analyze else T('Uitgevoerd')}
                 else:
                     r = core.analyze_item(it, opts) if analyze else core.clean_item(it, opts)
                 res.append((it, r))
@@ -603,13 +606,13 @@ class App:
                 if analyze:
                     for k, it in enumerate(root):
                         self.progress(len(user) + k + 1, total)
-                        self.status('Analyseren: %s - %s' % (it.cat, it.name))
+                        self.status(T('Analyseren: %s - %s') % (T(it.cat), T(it.name)))
                         res.append((it, core.analyze_item(it, opts)))
                 else:
-                    self.status('Systeemonderdelen opschonen (wachtwoord nodig)...')
+                    self.status(T('Systeemonderdelen opschonen (wachtwoord nodig)...'))
                     rr = core.run_root_clean([i.key for i in root], opts)
                     for it in root:
-                        r = rr.get(it.key) or {'bytes': -1, 'files': None, 'failed': 0, 'status': 'Niet uitgevoerd: ' + rr.get('_error', 'onbekend')}
+                        r = rr.get(it.key) or {'bytes': -1, 'files': None, 'failed': 0, 'status': T('Niet uitgevoerd: ') + rr.get('_error', T('onbekend'))}
                         res.append((it, r))
             order = {i.key: n for n, i in enumerate(items)}
             res.sort(key=lambda x: order[x[0].key])
@@ -624,12 +627,12 @@ class App:
                 if isinstance(f, int):
                     tf += f
                 tfail += r.get('failed', 0) or 0
-                self.lv_clean.add(['%s - %s' % (it.cat, it.name), '-' if f is None else f, core.fmt_size(b), r.get('status', '')],
+                self.lv_clean.add(['%s - %s' % (T(it.cat), T(it.name)), '-' if f is None else f, core.fmt_size(b), r.get('status', '')],
                                   it, nums={1: f or 0, 2: max(b or 0, 0)})
             if analyze:
-                msg = 'Analyse voltooid: %s kan worden vrijgemaakt (%d bestanden).' % (core.fmt_size(tb), tf)
+                msg = T('Analyse voltooid: %s kan worden vrijgemaakt (%d bestanden).') % (core.fmt_size(tb), tf)
             else:
-                msg = 'Opschonen voltooid: %s vrijgemaakt (%d bestanden verwijderd%s)' % (core.fmt_size(tb), tf, (', %d overgeslagen' % tfail) if tfail else '')
+                msg = T('Opschonen voltooid: %s vrijgemaakt (%d bestanden verwijderd%s)') % (core.fmt_size(tb), tf, (T(', %d overgeslagen') % tfail) if tfail else '')
                 core.log(msg)
             self.lbl_clean.set_text(msg)
             self.status(msg)
@@ -641,28 +644,28 @@ class App:
     #  Tab: Restanten (de Linux-tegenhanger van "Register")
     # =================================================================
     def build_residue(self):
-        pg = self.page(self.nb, 'Restanten')
+        pg = self.page(self.nb, T('Restanten'))
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         paned.set_position(300)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         left.set_border_width(4)
         self.res_checks = []
         for name, fn, default in core.RESIDUE_CHECKS:
-            c = self.check(name, default)
+            c = self.check(T(name), default)
             self.res_checks.append((c, fn))
             left.pack_start(c, False, False, 0)
-        hint = self.lbl('Voor elke reparatie wordt eerst een back-up gemaakt in:\n%s' % core.human_name(core.backup_root()), 'ss-hint', wrap=True)
+        hint = self.lbl(T('Voor elke reparatie wordt eerst een back-up gemaakt in:\n%s') % core.human_name(core.backup_root()), 'ss-hint', wrap=True)
         hint.set_max_width_chars(36)
         left.pack_end(hint, False, False, 0)
         paned.pack1(left, False, False)
-        self.lv_res = LV([('Probleem', 330, 's'), ('Gegevens', 260, 's'), ('Locatie', 380, 's')], check=True)
+        self.lv_res = LV([(T('Probleem'), 330, 's'), (T('Gegevens'), 260, 's'), (T('Locatie'), 380, 's')], check=True)
         paned.pack2(self.lv_res.widget, True, False)
         pg.pack_start(paned, True, True, 0)
         b = self.bar()
         self.lbl_res = self.lbl('')
-        self.pack(b, [self.btn('Zoeken naar problemen', self.res_scan, 180), self.btn('Geselecteerde oplossen', self.res_fix, 180),
-                      self.btn('Alles (de)selecteren', self.res_toggle_all, 150), self.btn('Locatie openen', self.res_open, 130),
-                      self.btn('Back-up terugzetten...', self.res_restore, 170), self.lbl_res])
+        self.pack(b, [self.btn(T('Zoeken naar problemen'), self.res_scan, 180), self.btn(T('Geselecteerde oplossen'), self.res_fix, 180),
+                      self.btn(T('Alles (de)selecteren'), self.res_toggle_all, 150), self.btn(T('Locatie openen'), self.res_open, 130),
+                      self.btn(T('Back-up terugzetten...'), self.res_restore, 170), self.lbl_res])
         pg.pack_start(b, False, False, 0)
 
     def res_scan(self):
@@ -672,7 +675,7 @@ class App:
             out = []
             for k, fn in enumerate(fns):
                 self.progress(k + 1, len(fns))
-                self.status('Controleren: %s' % fn.__name__)
+                self.status(T('Controleren: %s') % fn.__name__)
                 out += fn()
             return out
 
@@ -680,7 +683,7 @@ class App:
             self.lv_res.clear()
             for i in issues:
                 self.lv_res.add(['[%s] %s' % (i['cat'], i['problem']), i['data'], i['location']], i, checked=True)
-            self.lbl_res.set_text('%d problemen gevonden' % len(issues))
+            self.lbl_res.set_text(T('%d problemen gevonden') % len(issues))
             self.status(self.lbl_res.get_text())
         self.lv_res.clear()
         self.bg(work, done)
@@ -698,24 +701,24 @@ class App:
     def res_fix(self):
         sel = self.lv_res.checked()
         if not sel:
-            self.info('Er zijn geen problemen geselecteerd.')
+            self.info(T('Er zijn geen problemen geselecteerd.'))
             return
-        if not self.confirm('%d problemen oplossen?\nEr wordt eerst een back-up gemaakt.' % len(sel)):
+        if not self.confirm(T('%d problemen oplossen?\nEr wordt eerst een back-up gemaakt.') % len(sel)):
             return
         snap = self.opt.get('snapshot_before_fix') and core.have('timeshift')
 
         def work():
             if snap:
-                self.status('Timeshift-momentopname maken...')
-                core.timeshift_create('Sucking Simone - voor het opruimen van restanten')
+                self.status(T('Timeshift-momentopname maken...'))
+                core.timeshift_create(T('Sucking Simone - voor het opruimen van restanten'))
             bdir = core.new_backup_dir('restanten')
-            self.status('Problemen oplossen...')
+            self.status(T('Problemen oplossen...'))
             ok, fail = core.fix_residues(sel, bdir)
             return ok, fail, bdir
 
         def done(r):
             ok, fail, bdir = r
-            self.info('%d problemen opgelost, %d mislukt.\n\nBack-up opgeslagen in:\n%s' % (ok, fail, core.human_name(bdir)))
+            self.info(T('%d problemen opgelost, %d mislukt.\n\nBack-up opgeslagen in:\n%s') % (ok, fail, core.human_name(bdir)))
             self.res_scan()
         self.bg(work, done)
 
@@ -724,19 +727,19 @@ class App:
         if not d:
             return
         if not os.path.exists(os.path.join(d, 'manifest.json')):
-            self.warn('Deze map is geen back-up van Sucking Simone (manifest.json ontbreekt).')
+            self.warn(T('Deze map is geen back-up van Sucking Simone (manifest.json ontbreekt).'))
             return
         ok, fail = core.restore_backup(d)
-        msg = '%d onderdelen teruggezet, %d mislukt.' % (ok, fail)
+        msg = T('%d onderdelen teruggezet, %d mislukt.') % (ok, fail)
         if os.path.isdir(os.path.join(d, 'dpkg-config')):
-            msg += '\n\nDe kopieën van pakketconfiguratie staan in de submap "dpkg-config"; die kun je zo nodig handmatig terugzetten.'
+            msg += T('\n\nDe kopieën van pakketconfiguratie staan in de submap "dpkg-config"; die kun je zo nodig handmatig terugzetten.')
         self.info(msg)
 
     # =================================================================
     #  Tab: Extra
     # =================================================================
     def build_extra(self):
-        outer = self.page(self.nb, 'Extra', 0)
+        outer = self.page(self.nb, T('Extra'), 0)
         outer.set_border_width(2)
         self.nb_extra = self.notebook()
         outer.pack_start(self.nb_extra, True, True, 0)
@@ -757,35 +760,35 @@ class App:
         if t in self.loaded:
             return
         self.loaded.add(t)
-        loaders = {"Programma's verwijderen": self.refresh_programs, 'Opstarten': self.refresh_startup, 'Contextmenu': self.refresh_context,
-                   'Browser-extensies': self.refresh_extensions, 'Schijf wissen': self.refresh_wipe}
+        loaders = {T("Programma's verwijderen"): self.refresh_programs, T('Opstarten'): self.refresh_startup, T('Contextmenu'): self.refresh_context,
+                   T('Browser-extensies'): self.refresh_extensions, T('Schijf wissen'): self.refresh_wipe}
         if t in loaders:
             GLib.idle_add(loaders[t])
-        if t == "Programma's verwijderen":
+        if t == T("Programma's verwijderen"):
             self.loaded.add('programs')
 
     # ---- Programma's verwijderen ----
     def build_programs(self):
-        pg = self.page(self.nb_extra, "Programma's verwijderen")
+        pg = self.page(self.nb_extra, T("Programma's verwijderen"))
         b = self.bar()
         self.ent_prog = self.entry('', 22)
         self.ent_prog.connect('changed', lambda *_: self.show_programs())
-        self.chk_allpkgs = self.check('Alle pakketten tonen', False)
+        self.chk_allpkgs = self.check(T('Alle pakketten tonen'), False)
         self.chk_allpkgs.connect('toggled', lambda *_: self.refresh_programs())
-        self.pack(b, [self.lbl('Zoeken:'), self.ent_prog, self.chk_allpkgs,
-                      self.btn('Verwijderen', lambda: self.prog_action('remove'), 110),
-                      self.btn('Volledig verwijderen', lambda: self.prog_action('purge'), 160),
-                      self.btn('Opnieuw installeren', lambda: self.prog_action('reinstall'), 160),
-                      self.btn('Map openen', self.prog_folder, 100), self.btn('Vernieuwen', self.refresh_programs, 100)])
+        self.pack(b, [self.lbl(T('Zoeken:')), self.ent_prog, self.chk_allpkgs,
+                      self.btn(T('Verwijderen'), lambda: self.prog_action('remove'), 110),
+                      self.btn(T('Volledig verwijderen'), lambda: self.prog_action('purge'), 160),
+                      self.btn(T('Opnieuw installeren'), lambda: self.prog_action('reinstall'), 160),
+                      self.btn(T('Map openen'), self.prog_folder, 100), self.btn(T('Vernieuwen'), self.refresh_programs, 100)])
         pg.pack_start(b, False, False, 0)
-        self.lv_prog = LV([('Naam', 260, 's'), ('Omschrijving', 330, 's'), ('Versie', 150, 's'), ('Grootte', 90, 'n'),
-                           ('Geïnstalleerd', 110, 'n'), ('Soort', 80, 's')], on_activate=lambda: self.prog_action('remove'))
+        self.lv_prog = LV([(T('Naam'), 260, 's'), (T('Omschrijving'), 330, 's'), (T('Versie'), 150, 's'), (T('Grootte'), 90, 'n'),
+                           (T('Geïnstalleerd'), 110, 'n'), (T('Soort'), 80, 's')], on_activate=lambda: self.prog_action('remove'))
         pg.pack_start(self.lv_prog.widget, True, True, 0)
         self.programs = []
 
     def refresh_programs(self):
         all_ = self.chk_allpkgs.get_active()
-        self.status("Programma's ophalen...")
+        self.status(T("Programma's ophalen..."))
 
         def done(progs):
             self.programs = progs
@@ -805,16 +808,16 @@ class App:
             lv.add([p['name'], p['desc'], p['version'], core.fmt_size(p['size']), p['date'], p['type']], p, nums={3: p['size'], 4: p['ts']})
             n += 1
         lv.thaw()
-        self.status("%d programma's" % n)
+        self.status(T("%d programma's") % n)
 
     def prog_action(self, action):
         p = self.lv_prog.first()
         if not p:
             return
-        words = {'remove': 'verwijderen', 'purge': 'volledig verwijderen (inclusief instellingen)', 'reinstall': 'opnieuw installeren'}
-        if not self.confirm("Wil je '%s' %s?" % (p['name'], words[action])):
+        words = {'remove': T('verwijderen'), 'purge': T('volledig verwijderen (inclusief instellingen)'), 'reinstall': T('opnieuw installeren')}
+        if not self.confirm(T("Wil je '%(name)s' %(action)s?") % {'name': p['name'], 'action': words[action]}):
             return
-        core.log('Programma %s: %s' % (action, p['name']))
+        core.log(T('Programma %s: %s') % (action, p['name']))
         self.terminal([core.program_commands(p, action)], done=self.refresh_programs)
 
     def prog_folder(self):
@@ -827,20 +830,20 @@ class App:
             if os.path.isdir(c):
                 core.open_path(c)
                 return
-        self.info('Geen map gevonden voor dit programma.')
+        self.info(T('Geen map gevonden voor dit programma.'))
 
     # ---- Software-updates ----
     def build_updates(self):
-        pg = self.page(self.nb_extra, 'Software-updates')
+        pg = self.page(self.nb_extra, T('Software-updates'))
         b = self.bar()
-        btns = [self.btn('Controleren op updates', self.refresh_updates, 180),
-                self.btn('Pakketbronnen vernieuwen', lambda: self.terminal(['sudo apt-get update'], self.refresh_updates), 190),
-                self.btn('Geselecteerde bijwerken', self.update_selected, 180), self.btn('Alles bijwerken', self.update_all, 130)]
+        btns = [self.btn(T('Controleren op updates'), self.refresh_updates, 180),
+                self.btn(T('Pakketbronnen vernieuwen'), lambda: self.terminal(['sudo apt-get update'], self.refresh_updates), 190),
+                self.btn(T('Geselecteerde bijwerken'), self.update_selected, 180), self.btn(T('Alles bijwerken'), self.update_all, 130)]
         if core.have('mintupdate'):
-            btns.append(self.btn('Updatebeheer openen', lambda: spawn(['mintupdate']), 170))
-        self.pack(b, btns + [self.lbl('APT, Flatpak en Snap')])
+            btns.append(self.btn(T('Updatebeheer openen'), lambda: spawn(['mintupdate']), 170))
+        self.pack(b, btns + [self.lbl(T('APT, Flatpak en Snap'))])
         pg.pack_start(b, False, False, 0)
-        self.lv_upd = LV([('Naam', 280, 's'), ('Id', 260, 's'), ('Huidige versie', 170, 's'), ('Nieuwe versie', 170, 's'), ('Bron', 80, 's')], check=True)
+        self.lv_upd = LV([(T('Naam'), 280, 's'), ('Id', 260, 's'), (T('Huidige versie'), 170, 's'), (T('Nieuwe versie'), 170, 's'), (T('Bron'), 80, 's')], check=True)
         pg.pack_start(self.lv_upd.widget, True, True, 0)
 
     def fill_updates(self, ups):
@@ -849,41 +852,41 @@ class App:
             self.lv_upd.add([u['name'], u['id'], u['old'], u['new'], u['src']], u, checked=True)
 
     def refresh_updates(self):
-        self.status('Zoeken naar updates...')
+        self.status(T('Zoeken naar updates...'))
 
         def done(ups):
             self.fill_updates(ups)
-            self.status('%d updates beschikbaar' % len(ups))
+            self.status(T('%d updates beschikbaar') % len(ups))
         self.bg(core.list_updates, done)
 
     def update_selected(self):
         sel = self.lv_upd.checked()
         if not sel:
-            self.info("Vink eerst een of meer programma's aan.")
+            self.info(T("Vink eerst een of meer programma's aan."))
             return
-        core.log('Updates: ' + ', '.join(u['id'] for u in sel))
+        core.log(T('Updates: ') + ', '.join(u['id'] for u in sel))
         self.terminal(core.update_script(sel), self.refresh_updates)
 
     def update_all(self):
-        if self.confirm('Alle beschikbare updates installeren?'):
-            core.log('Alle updates installeren')
+        if self.confirm(T('Alle beschikbare updates installeren?')):
+            core.log(T('Alle updates installeren'))
             self.terminal(core.update_script(None), self.refresh_updates)
 
     # ---- Stuurprogramma's ----
     def build_drivers(self):
-        pg = self.page(self.nb_extra, "Stuurprogramma's")
+        pg = self.page(self.nb_extra, T("Stuurprogramma's"))
         b = self.bar()
-        btns = [self.btn('Lijst laden', self.refresh_drivers, 100)]
+        btns = [self.btn(T('Lijst laden'), self.refresh_drivers, 100)]
         if core.have('driver-manager'):
-            btns.append(self.btn('Stuurprogrammabeheer', lambda: spawn(['driver-manager']), 180))
+            btns.append(self.btn(T('Stuurprogrammabeheer'), lambda: spawn(['driver-manager']), 180))
         elif core.have('software-properties-gtk'):
-            btns.append(self.btn('Extra stuurprogramma\'s', lambda: spawn(['software-properties-gtk', '--open-tab=4']), 180))
-        btns.append(self.btn('Firmware-updates (fwupd)', lambda: self.terminal(['fwupdmgr refresh --force', 'fwupdmgr get-updates', 'fwupdmgr update']), 190))
+            btns.append(self.btn(T('Extra stuurprogramma\'s'), lambda: spawn(['software-properties-gtk', '--open-tab=4']), 180))
+        btns.append(self.btn(T('Firmware-updates (fwupd)'), lambda: self.terminal(['fwupdmgr refresh --force', 'fwupdmgr get-updates', 'fwupdmgr update']), 190))
         if core.have('inxi'):
-            btns.append(self.btn('Hardware-overzicht', lambda: self.terminal(['inxi -Fxxz']), 160))
+            btns.append(self.btn(T('Hardware-overzicht'), lambda: self.terminal(['inxi -Fxxz']), 160))
         self.pack(b, btns)
         pg.pack_start(b, False, False, 0)
-        self.lv_drv = LV([('Apparaat', 420, 's'), ('Soort', 200, 's'), ('Stuurprogramma', 150, 's'), ('Modules', 200, 's'), ('Bus', 60, 's')])
+        self.lv_drv = LV([(T('Apparaat'), 420, 's'), (T('Soort'), 200, 's'), (T('Stuurprogramma'), 150, 's'), ('Modules', 200, 's'), ('Bus', 60, 's')])
         pg.pack_start(self.lv_drv.widget, True, True, 0)
 
     def refresh_drivers(self):
@@ -891,47 +894,47 @@ class App:
             self.lv_drv.clear()
             for d in drv:
                 self.lv_drv.add([d['device'], d['class'], d['driver'] or '-', d['modules'], d['bus']], d)
-            self.status("%d apparaten" % len(drv))
+            self.status(T("%d apparaten") % len(drv))
         self.bg(core.list_drivers, done)
 
     # ---- Opstarten ----
     def build_startup(self):
-        pg = self.page(self.nb_extra, 'Opstarten')
+        pg = self.page(self.nb_extra, T('Opstarten'))
         b = self.bar()
-        self.pack(b, [self.btn('Inschakelen', lambda: self.startup_toggle(True), 110), self.btn('Uitschakelen', lambda: self.startup_toggle(False), 110),
-                      self.btn('Verwijderen', self.startup_delete, 110), self.btn('Locatie openen', self.startup_open, 130),
-                      self.btn('Vernieuwen', self.refresh_startup, 100)])
+        self.pack(b, [self.btn(T('Inschakelen'), lambda: self.startup_toggle(True), 110), self.btn(T('Uitschakelen'), lambda: self.startup_toggle(False), 110),
+                      self.btn(T('Verwijderen'), self.startup_delete, 110), self.btn(T('Locatie openen'), self.startup_open, 130),
+                      self.btn(T('Vernieuwen'), self.refresh_startup, 100)])
         pg.pack_start(b, False, False, 0)
-        self.lv_start = LV([('Status', 70, 's'), ('Naam', 240, 's'), ('Locatie', 230, 's'), ('Opdracht', 500, 's')])
+        self.lv_start = LV([('Status', 70, 's'), (T('Naam'), 240, 's'), (T('Locatie'), 230, 's'), (T('Opdracht'), 500, 's')])
         pg.pack_start(self.lv_start.widget, True, True, 0)
 
     def refresh_startup(self):
         self.lv_start.clear()
         for e in core.startup_entries():
-            self.lv_start.add(['Aan' if e['enabled'] else 'Uit', e['name'], e['location'], e['command']], e, fg=None if e['enabled'] else '#999999')
+            self.lv_start.add([T('Aan') if e['enabled'] else T('Uit'), e['name'], e['location'], e['command']], e, fg=None if e['enabled'] else '#999999')
         return False
 
     def startup_toggle(self, on):
         for e in self.lv_start.selected():
             try:
                 if not core.startup_set_enabled(e, on):
-                    self.warn("Kon '%s' niet wijzigen." % e['name'])
+                    self.warn(T("Kon '%s' niet wijzigen.") % e['name'])
             except OSError as ex:
-                self.warn("Kon '%s' niet wijzigen: %s" % (e['name'], ex))
+                self.warn(T("Kon '%s' niet wijzigen: %s") % (e['name'], ex))
         self.refresh_startup()
 
     def startup_delete(self):
         sel = self.lv_start.selected()
-        if not sel or not self.confirm('%d opstartitem(s) verwijderen?\nTip: uitschakelen is makkelijker terug te draaien.' % len(sel)):
+        if not sel or not self.confirm(T('%d opstartitem(s) verwijderen?\nTip: uitschakelen is makkelijker terug te draaien.') % len(sel)):
             return
         for e in sel:
             if e['kind'] == 'systemd':
-                self.info("'%s' is een service; die kun je alleen uitschakelen." % e['name'])
+                self.info(T("'%s' is een service; die kun je alleen uitschakelen.") % e['name'])
                 continue
             try:
                 core.startup_delete(e)
             except OSError as ex:
-                self.warn("Kon '%s' niet verwijderen: %s" % (e['name'], ex))
+                self.warn(T("Kon '%s' niet verwijderen: %s") % (e['name'], ex))
         self.refresh_startup()
 
     def startup_open(self):
@@ -942,26 +945,26 @@ class App:
         if p:
             core.show_in_fm(p)
         else:
-            self.info('Dit is een systemd-gebruikersservice. Bekijk hem met: systemctl --user status %s' % e['file'])
+            self.info(T('Dit is een systemd-gebruikersservice. Bekijk hem met: systemctl --user status %s') % e['file'])
 
     # ---- Contextmenu (Nemo-acties) ----
     def build_context(self):
-        pg = self.page(self.nb_extra, 'Contextmenu')
+        pg = self.page(self.nb_extra, T('Contextmenu'))
         b = self.bar()
-        self.pack(b, [self.btn('Inschakelen', lambda: self.context_toggle(True), 110), self.btn('Uitschakelen', lambda: self.context_toggle(False), 110),
-                      self.btn('Vernieuwen', self.refresh_context, 100), self.lbl('Acties in het rechtermuisknopmenu van Nemo (bestandsbeheer).')])
+        self.pack(b, [self.btn(T('Inschakelen'), lambda: self.context_toggle(True), 110), self.btn(T('Uitschakelen'), lambda: self.context_toggle(False), 110),
+                      self.btn(T('Vernieuwen'), self.refresh_context, 100), self.lbl(T('Acties in het rechtermuisknopmenu van Nemo (bestandsbeheer).'))])
         pg.pack_start(b, False, False, 0)
-        self.lv_ctx = LV([('Status', 70, 's'), ('Naam', 240, 's'), ('Waar', 100, 's'), ('Omschrijving', 330, 's'), ('Opdracht', 400, 's')])
+        self.lv_ctx = LV([('Status', 70, 's'), (T('Naam'), 240, 's'), (T('Waar'), 100, 's'), (T('Omschrijving'), 330, 's'), (T('Opdracht'), 400, 's')])
         pg.pack_start(self.lv_ctx.widget, True, True, 0)
 
     def refresh_context(self):
         self.lv_ctx.clear()
         acts = core.nemo_actions()
         if acts is None:
-            self.status('Nemo (bestandsbeheer van Linux Mint) is niet gevonden.')
+            self.status(T('Nemo (bestandsbeheer van Linux Mint) is niet gevonden.'))
             return False
         for a in acts:
-            self.lv_ctx.add(['Aan' if a['enabled'] else 'Uit', a['name'], a['where'], a['desc'], a['exec']], a, fg=None if a['enabled'] else '#999999')
+            self.lv_ctx.add([T('Aan') if a['enabled'] else T('Uit'), a['name'], a['where'], a['desc'], a['exec']], a, fg=None if a['enabled'] else '#999999')
         return False
 
     def context_toggle(self, on):
@@ -972,12 +975,12 @@ class App:
 
     # ---- Browser-extensies ----
     def build_extensions(self):
-        pg = self.page(self.nb_extra, 'Browser-extensies')
+        pg = self.page(self.nb_extra, T('Browser-extensies'))
         b = self.bar()
-        self.pack(b, [self.btn('Vernieuwen', self.refresh_extensions, 100), self.btn('Verwijderen', self.ext_delete, 110),
-                      self.btn('Map openen', self.ext_open, 100), self.lbl('Sluit de browser voordat je extensies verwijdert.')])
+        self.pack(b, [self.btn(T('Vernieuwen'), self.refresh_extensions, 100), self.btn(T('Verwijderen'), self.ext_delete, 110),
+                      self.btn(T('Map openen'), self.ext_open, 100), self.lbl(T('Sluit de browser voordat je extensies verwijdert.'))])
         pg.pack_start(b, False, False, 0)
-        self.lv_ext = LV([('Browser', 140, 's'), ('Profiel', 140, 's'), ('Naam', 330, 's'), ('Versie', 100, 's'), ('Id', 300, 's')])
+        self.lv_ext = LV([('Browser', 140, 's'), (T('Profiel'), 140, 's'), (T('Naam'), 330, 's'), (T('Versie'), 100, 's'), ('Id', 300, 's')])
         pg.pack_start(self.lv_ext.widget, True, True, 0)
 
     def refresh_extensions(self):
@@ -985,7 +988,7 @@ class App:
             self.lv_ext.clear()
             for e in exts:
                 self.lv_ext.add([e['browser'], e['profile'], e['name'], e['version'], e['id']], e)
-            self.status('%d extensies gevonden' % len(exts))
+            self.status(T('%d extensies gevonden') % len(exts))
         self.bg(core.list_extensions, done)
         return False
 
@@ -996,7 +999,7 @@ class App:
 
     def ext_delete(self):
         sel = self.lv_ext.selected()
-        if not sel or not self.confirm('%d extensie(s) verwijderen?' % len(sel)):
+        if not sel or not self.confirm(T('%d extensie(s) verwijderen?') % len(sel)):
             return
 
         class _P:
@@ -1011,24 +1014,24 @@ class App:
             try:
                 core.remove_extension(e)
             except OSError as ex:
-                self.warn("Kon '%s' niet verwijderen: %s" % (e['name'], ex))
+                self.warn(T("Kon '%s' niet verwijderen: %s") % (e['name'], ex))
         self.refresh_extensions()
 
     # ---- Schijfanalyse ----
     def build_disk(self):
-        pg = self.page(self.nb_extra, 'Schijfanalyse')
+        pg = self.page(self.nb_extra, T('Schijfanalyse'))
         b = self.bar()
         self.ent_disk = self.entry(core.home(), 34)
-        self.pack(b, [self.lbl('Map:'), self.ent_disk, self.btn('Bladeren...', lambda: self._browse(self.ent_disk), 100),
-                      self.btn('Analyseren', self.disk_run, 110), self.btn('Stoppen', self.cancel.set, 90),
-                      self.btn('Tonen in bestandsbeheer', self.disk_show, 190), self.btn('Naar prullenbak', self.disk_trash, 140)])
+        self.pack(b, [self.lbl(T('Map:')), self.ent_disk, self.btn(T('Bladeren...'), lambda: self._browse(self.ent_disk), 100),
+                      self.btn(T('Analyseren'), self.disk_run, 110), self.btn(T('Stoppen'), self.cancel.set, 90),
+                      self.btn(T('Tonen in bestandsbeheer'), self.disk_show, 190), self.btn(T('Naar prullenbak'), self.disk_trash, 140)])
         pg.pack_start(b, False, False, 0)
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         paned.set_position(360)
-        self.lv_dcat = LV([('Categorie', 130, 's'), ('Bestanden', 80, 'n'), ('Grootte', 90, 'n'), ('%', 50, 'n')])
+        self.lv_dcat = LV([(T('Categorie'), 130, 's'), (T('Bestanden'), 80, 'n'), (T('Grootte'), 90, 'n'), ('%', 50, 'n')])
         self.lv_dcat.view.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.lv_dcat.view.get_selection().connect('changed', lambda *_: self.disk_filter())
-        self.lv_dfiles = LV([('Bestand', 260, 's'), ('Grootte', 90, 'n'), ('Gewijzigd', 110, 'n'), ('Map', 420, 's')], on_activate=self.disk_show)
+        self.lv_dfiles = LV([(T('Bestand'), 260, 's'), (T('Grootte'), 90, 'n'), (T('Gewijzigd'), 110, 'n'), (T('Map'), 420, 's')], on_activate=self.disk_show)
         paned.pack1(self.lv_dcat.widget, False, False)
         paned.pack2(self.lv_dfiles.widget, True, False)
         pg.pack_start(paned, True, True, 0)
@@ -1042,12 +1045,12 @@ class App:
     def disk_run(self):
         root = self.ent_disk.get_text().strip()
         if not os.path.isdir(root):
-            self.warn('Deze map bestaat niet.')
+            self.warn(T('Deze map bestaat niet.'))
             return
 
         def work():
             cats, big, total, n = {}, [], 0, 0
-            for path, name, st in core.walk_files(root, self.cancel, lambda k, d: self.status('Schijfanalyse... %d bestanden (%s)' % (k, d))):
+            for path, name, st in core.walk_files(root, self.cancel, lambda k, d: self.status(T('Schijfanalyse... %d bestanden (%s)') % (k, d))):
                 c = core.category_of(name)
                 s = cats.setdefault(c, [0, 0])
                 s[0] += 1
@@ -1064,12 +1067,12 @@ class App:
             self.disk_big = big
             lv = self.lv_dcat
             lv.clear()
-            lv.add(['Alles', n, core.fmt_size(total), 100], 'Alles', nums={1: n, 2: total, 3: 100})
+            lv.add([T('Alles'), n, core.fmt_size(total), 100], 'Alles', nums={1: n, 2: total, 3: 100})
             for c, (cnt, size) in sorted(cats.items(), key=lambda kv: -kv[1][1]):
                 pct = round(100.0 * size / total, 1) if total else 0
-                lv.add([c, cnt, core.fmt_size(size), str(pct).replace('.', ',')], c, nums={1: cnt, 2: size, 3: pct})
+                lv.add([T(c), cnt, core.fmt_size(size), str(pct) if ss_i18n.LANG == 'en' else str(pct).replace('.', ',')], c, nums={1: cnt, 2: size, 3: pct})
             self.disk_filter('Alles')
-            self.status('Analyse klaar: %d bestanden, %s' % (n, core.fmt_size(total)))
+            self.status(T('Analyse klaar: %d bestanden, %s') % (n, core.fmt_size(total)))
         self.lv_dcat.clear()
         self.lv_dfiles.clear()
         self.bg(work, done)
@@ -1098,7 +1101,7 @@ class App:
 
     def disk_trash(self):
         sel = self.lv_dfiles.selected()
-        if not sel or not self.confirm('%d bestand(en) naar de prullenbak verplaatsen?' % len(sel)):
+        if not sel or not self.confirm(T('%d bestand(en) naar de prullenbak verplaatsen?') % len(sel)):
             return
         gone = []
         for p in sel:
@@ -1112,45 +1115,45 @@ class App:
 
     # ---- Dubbele bestanden ----
     def build_dupes(self):
-        pg = self.page(self.nb_extra, 'Dubbele bestanden')
+        pg = self.page(self.nb_extra, T('Dubbele bestanden'))
         b1 = self.bar()
         self.ent_dup = self.entry(core.home(), 30)
         self.spin_dup = Gtk.SpinButton.new_with_range(0, 10000000, 10)
         self.spin_dup.set_value(100)
-        self.pack(b1, [self.lbl('Map:'), self.ent_dup, self.btn('Bladeren...', lambda: self._browse(self.ent_dup), 100),
-                       self.lbl('Min. KB:'), self.spin_dup])
+        self.pack(b1, [self.lbl(T('Map:')), self.ent_dup, self.btn(T('Bladeren...'), lambda: self._browse(self.ent_dup), 100),
+                       self.lbl(T('Min. KB:')), self.spin_dup])
         b2 = self.bar()
-        self.chk_dn, self.chk_ds = self.check('Naam', False), self.check('Grootte', True)
-        self.chk_dd, self.chk_dh = self.check('Datum', False), self.check('Inhoud', True)
-        self.chk_dhid = self.check('Verborgen bestanden overslaan', True)
-        self.pack(b2, [self.lbl('Vergelijk op:'), self.chk_dn, self.chk_ds, self.chk_dd, self.chk_dh, self.chk_dhid,
-                       self.btn('Zoeken', self.dup_run, 90), self.btn('Stoppen', self.cancel.set, 90)])
+        self.chk_dn, self.chk_ds = self.check(T('Naam'), False), self.check(T('Grootte'), True)
+        self.chk_dd, self.chk_dh = self.check(T('Datum'), False), self.check(T('Inhoud'), True)
+        self.chk_dhid = self.check(T('Verborgen bestanden overslaan'), True)
+        self.pack(b2, [self.lbl(T('Vergelijk op:')), self.chk_dn, self.chk_ds, self.chk_dd, self.chk_dh, self.chk_dhid,
+                       self.btn(T('Zoeken'), self.dup_run, 90), self.btn(T('Stoppen'), self.cancel.set, 90)])
         pg.pack_start(b1, False, False, 0)
         pg.pack_start(b2, False, False, 0)
-        self.lv_dup = LV([('Bestand', 260, 's'), ('Map', 520, 's'), ('Grootte', 100, 'n'), ('Gewijzigd', 140, 'n')], check=True, tree=True,
+        self.lv_dup = LV([(T('Bestand'), 260, 's'), (T('Map'), 520, 's'), (T('Grootte'), 100, 'n'), (T('Gewijzigd'), 140, 'n')], check=True, tree=True,
                          on_activate=self.dup_show)
         pg.pack_start(self.lv_dup.widget, True, True, 0)
         b3 = self.bar()
         self.lbl_dup = self.lbl('')
-        self.pack(b3, [self.btn('Alles behalve de eerste selecteren', self.dup_mark, 250), self.btn('Selectie wissen', lambda: self.lv_dup.set_all(False), 130),
-                       self.btn('Geselecteerde naar prullenbak', self.dup_trash, 220), self.btn('Tonen in bestandsbeheer', self.dup_show, 190), self.lbl_dup])
+        self.pack(b3, [self.btn(T('Alles behalve de eerste selecteren'), self.dup_mark, 250), self.btn(T('Selectie wissen'), lambda: self.lv_dup.set_all(False), 130),
+                       self.btn(T('Geselecteerde naar prullenbak'), self.dup_trash, 220), self.btn(T('Tonen in bestandsbeheer'), self.dup_show, 190), self.lbl_dup])
         pg.pack_start(b3, False, False, 0)
 
     def dup_run(self):
         root = self.ent_dup.get_text().strip()
         if not os.path.isdir(root):
-            self.warn('Deze map bestaat niet.')
+            self.warn(T('Deze map bestaat niet.'))
             return
         by_name, by_size, by_date, by_hash = self.chk_dn.get_active(), self.chk_ds.get_active(), self.chk_dd.get_active(), self.chk_dh.get_active()
         if not (by_name or by_size or by_date or by_hash):
-            self.info('Kies minstens één vergelijkingscriterium.')
+            self.info(T('Kies minstens één vergelijkingscriterium.'))
             return
         minsize = int(self.spin_dup.get_value()) * 1024
         skip_hidden = self.chk_dhid.get_active()
 
         def work():
             groups = {}
-            for path, name, st in core.walk_files(root, self.cancel, lambda k, d: self.status('Bestanden verzamelen... %d (%s)' % (k, d))):
+            for path, name, st in core.walk_files(root, self.cancel, lambda k, d: self.status(T('Bestanden verzamelen... %d (%s)') % (k, d))):
                 if st.st_size < max(minsize, 1):
                     continue
                 if skip_hidden and ('/.' in path[len(root):] or name.startswith('.')):
@@ -1164,7 +1167,7 @@ class App:
                     if self.cancel.is_set():
                         break
                     self.progress(k + 1, len(cand))
-                    self.status('Inhoud vergelijken: groep %d van %d' % (k + 1, len(cand)))
+                    self.status(T('Inhoud vergelijken: groep %d van %d') % (k + 1, len(cand)))
                     hashes = {}
                     for path, st in g:
                         try:
@@ -1188,13 +1191,13 @@ class App:
             for n, g in enumerate(groups[:3000], 1):
                 size = g[0][1].st_size
                 waste += size * (len(g) - 1)
-                par = lv.add(['Groep %d: %d x %s' % (n, len(g), core.fmt_size(size)), '', '', ''], None)
+                par = lv.add([T('Groep %d: %d x %s') % (n, len(g), core.fmt_size(size)), '', '', ''], None)
                 for path, st in g:
                     lv.add([os.path.basename(path), core.human_name(os.path.dirname(path)), core.fmt_size(st.st_size),
                             time.strftime('%d-%m-%Y %H:%M', time.localtime(st.st_mtime))], path, parent=par, nums={2: st.st_size, 3: st.st_mtime})
             lv.thaw()
             lv.view.expand_all()
-            self.lbl_dup.set_text('%d groepen met dubbele bestanden, %s te winnen' % (len(groups), core.fmt_size(waste)))
+            self.lbl_dup.set_text(T('%d groepen met dubbele bestanden, %s te winnen') % (len(groups), core.fmt_size(waste)))
             self.status(self.lbl_dup.get_text())
         self.lv_dup.clear()
         self.bg(work, done)
@@ -1219,18 +1222,18 @@ class App:
     def dup_trash(self):
         sel = self.lv_dup.checked()
         if not sel:
-            self.info('Vink eerst de bestanden aan die weg mogen.')
+            self.info(T('Vink eerst de bestanden aan die weg mogen.'))
             return
         st = self.lv_dup.store
         it = st.get_iter_first()
         while it is not None:
             kids = list(st[it].iterchildren())
             if kids and all(k[0] for k in kids):
-                if not self.confirm("In '%s' zijn ALLE exemplaren geselecteerd. Toch doorgaan?" % st[it][self.lv_dup.off]):
+                if not self.confirm(T("In '%s' zijn ALLE exemplaren geselecteerd. Toch doorgaan?") % st[it][self.lv_dup.off]):
                     return
                 break
             it = st.iter_next(it)
-        if not self.confirm('%d bestand(en) naar de prullenbak verplaatsen?' % len(sel)):
+        if not self.confirm(T('%d bestand(en) naar de prullenbak verplaatsen?') % len(sel)):
             return
         gone = []
         for p in sel:
@@ -1240,23 +1243,23 @@ class App:
             except OSError:
                 pass
         self.lv_dup.remove_objects(gone)
-        core.log('Dubbele bestanden: %d naar prullenbak' % len(gone))
+        core.log(T('Dubbele bestanden: %d naar prullenbak') % len(gone))
 
     # ---- Systeemherstel (Timeshift) ----
     def build_restore(self):
-        pg = self.page(self.nb_extra, 'Systeemherstel')
+        pg = self.page(self.nb_extra, T('Systeemherstel'))
         b = self.bar()
-        self.pack(b, [self.btn('Vernieuwen', self.refresh_restore, 100), self.btn('Momentopname maken', self.restore_create, 170),
-                      self.btn('Verwijderen', self.restore_delete, 110), self.btn('Timeshift openen', lambda: spawn(['timeshift-launcher']), 140),
-                      self.lbl('Werkt via Timeshift. Je wordt om je wachtwoord gevraagd.', 'ss-hint')])
+        self.pack(b, [self.btn(T('Vernieuwen'), self.refresh_restore, 100), self.btn(T('Momentopname maken'), self.restore_create, 170),
+                      self.btn(T('Verwijderen'), self.restore_delete, 110), self.btn(T('Timeshift openen'), lambda: spawn(['timeshift-launcher']), 140),
+                      self.lbl(T('Werkt via Timeshift. Je wordt om je wachtwoord gevraagd.'), 'ss-hint')])
         pg.pack_start(b, False, False, 0)
-        self.lv_rest = LV([('Datum en tijd', 160, 's'), ('Omschrijving', 420, 's'), ('Soort', 200, 's'), ('Naam', 200, 's')])
+        self.lv_rest = LV([(T('Datum en tijd'), 160, 's'), (T('Omschrijving'), 420, 's'), (T('Soort'), 200, 's'), (T('Naam'), 200, 's')])
         pg.pack_start(self.lv_rest.widget, True, True, 0)
         self.snapshots = []
 
     def refresh_restore(self):
         if not core.have('timeshift'):
-            self.warn('Timeshift is niet geïnstalleerd. Installeer het met: sudo apt install timeshift')
+            self.warn(T('Timeshift is niet geïnstalleerd. Installeer het met: sudo apt install timeshift'))
             return
 
         def done(r):
@@ -1268,22 +1271,22 @@ class App:
             self.lv_rest.clear()
             for s in sorted(snaps, key=lambda x: x['name'], reverse=True):
                 self.lv_rest.add([s['when'], s['desc'], s['tags'], s['name']], s)
-            self.status('%d momentopnamen' % len(snaps) if snaps else 'Geen momentopnamen gevonden (is Timeshift al ingesteld?)')
+            self.status(T('%d momentopnamen') % len(snaps) if snaps else T('Geen momentopnamen gevonden (is Timeshift al ingesteld?)'))
         self.bg(core.timeshift_list, done)
 
     def restore_create(self):
         if not core.have('timeshift'):
-            self.warn('Timeshift is niet geïnstalleerd. Installeer het met: sudo apt install timeshift')
+            self.warn(T('Timeshift is niet geïnstalleerd. Installeer het met: sudo apt install timeshift'))
             return
-        d = self.ask_text('Omschrijving van de momentopname:', 'Handmatige momentopname (Sucking Simone)')
+        d = self.ask_text(T('Omschrijving van de momentopname:'), T('Handmatige momentopname (Sucking Simone)'))
         if not d:
             return
-        self.status('Momentopname maken (dit kan even duren)...')
+        self.status(T('Momentopname maken (dit kan even duren)...'))
 
         def done(r):
             ok, out = r
             if not ok:
-                self.warn('Momentopname maken is mislukt:\n%s' % out)
+                self.warn(T('Momentopname maken is mislukt:\n%s') % out)
             self.refresh_restore()
         self.bg(lambda: core.timeshift_create(d), done)
 
@@ -1293,42 +1296,42 @@ class App:
             return
         newest = max(s['name'] for s in self.snapshots)
         if any(s['name'] == newest for s in sel):
-            self.warn('De meest recente momentopname kan niet worden verwijderd (veiligheidsmaatregel).')
+            self.warn(T('De meest recente momentopname kan niet worden verwijderd (veiligheidsmaatregel).'))
             return
-        if not self.confirm('%d momentopname(n) verwijderen?' % len(sel)):
+        if not self.confirm(T('%d momentopname(n) verwijderen?') % len(sel)):
             return
 
         def done(r):
             ok, out = r
             if not ok:
-                self.warn('Verwijderen is (deels) mislukt:\n%s' % out)
+                self.warn(T('Verwijderen is (deels) mislukt:\n%s') % out)
             self.refresh_restore()
         self.bg(lambda: core.timeshift_delete([s['name'] for s in sel]), done)
 
     # ---- Schijf wissen ----
     def build_wipe(self):
-        pg = self.page(self.nb_extra, 'Schijf wissen', 10)
+        pg = self.page(self.nb_extra, T('Schijf wissen'), 10)
         pg.set_border_width(14)
-        pg.pack_start(self.lbl('Overschrijf vrije ruimte zodat eerder verwijderde bestanden niet meer te herstellen zijn, of wis een complete schijf '
+        pg.pack_start(self.lbl(T('Overschrijf vrije ruimte zodat eerder verwijderde bestanden niet meer te herstellen zijn, of wis een complete schijf '
                                'die niet in gebruik is.\nLet op: bij SSD\'s is "Vrije ruimte" minder zinvol; TRIM regelt dit meestal al. '
-                               'Hele schijf wissen is ONOMKEERBAAR.', wrap=True), False, False, 0)
-        self.rb_free = Gtk.RadioButton.new_with_label(None, 'Alleen vrije ruimte (bestaande bestanden blijven intact)')
-        self.rb_full = Gtk.RadioButton.new_with_label_from_widget(self.rb_free, 'Hele schijf (alleen schijven waarvan niets gekoppeld is)')
+                               'Hele schijf wissen is ONOMKEERBAAR.'), wrap=True), False, False, 0)
+        self.rb_free = Gtk.RadioButton.new_with_label(None, T('Alleen vrije ruimte (bestaande bestanden blijven intact)'))
+        self.rb_full = Gtk.RadioButton.new_with_label_from_widget(self.rb_free, T('Hele schijf (alleen schijven waarvan niets gekoppeld is)'))
         self.rb_free.connect('toggled', lambda *_: self.refresh_wipe())
         pg.pack_start(self.rb_free, False, False, 0)
         pg.pack_start(self.rb_full, False, False, 0)
         row = self.bar()
         self.cmb_wipe = Gtk.ComboBoxText()
         self.cmb_wipe.set_size_request(460, -1)
-        self.pack(row, [self.lbl('Station:'), self.cmb_wipe])
+        self.pack(row, [self.lbl(T('Station:')), self.cmb_wipe])
         pg.pack_start(row, False, False, 0)
         row2 = self.bar()
         self.spin_pass = Gtk.SpinButton.new_with_range(1, 7, 1)
         self.spin_pass.set_value(1)
-        self.pack(row2, [self.lbl('Aantal doorgangen:'), self.spin_pass])
+        self.pack(row2, [self.lbl(T('Aantal doorgangen:')), self.spin_pass])
         pg.pack_start(row2, False, False, 0)
         row3 = self.bar()
-        self.pack(row3, [self.btn('Wissen starten', self.wipe_start, 160), self.btn('Stations vernieuwen', self.refresh_wipe, 160)])
+        self.pack(row3, [self.btn(T('Wissen starten'), self.wipe_start, 160), self.btn(T('Stations vernieuwen'), self.refresh_wipe, 160)])
         pg.pack_start(row3, False, False, 0)
         self.wipe_targets = []
 
@@ -1337,12 +1340,12 @@ class App:
         if self.rb_free.get_active():
             self.wipe_targets = [('free', m) for m in core.list_mounts()]
             for _, m in self.wipe_targets:
-                self.cmb_wipe.append_text('%s  (%s, %s) - %s vrij van %s' % (m['mount'], m['device'], m['fs'], core.fmt_size(m['free']), core.fmt_size(m['total'])))
+                self.cmb_wipe.append_text(T('%s  (%s, %s) - %s vrij van %s') % (m['mount'], m['device'], m['fs'], core.fmt_size(m['free']), core.fmt_size(m['total'])))
         else:
             self.wipe_targets = [('full', d) for d in core.list_disks()]
             for _, d in self.wipe_targets:
                 self.cmb_wipe.append_text('%s  %s %s - %s%s' % (d['path'], d['model'], d['tran'], core.fmt_size(d['size']),
-                                                               '  [IN GEBRUIK]' if d['in_use'] else ''))
+                                                               T('  [IN GEBRUIK]') if d['in_use'] else ''))
         if self.wipe_targets:
             self.cmb_wipe.set_active(0)
         return False
@@ -1354,39 +1357,52 @@ class App:
         kind, t = self.wipe_targets[i]
         n = int(self.spin_pass.get_value())
         if kind == 'free':
-            if not self.confirm('Vrije ruimte op %s overschrijven (%d doorgang(en))?\nDit kan lang duren. Bestaande bestanden blijven intact.' % (t['mount'], n)):
+            if not self.confirm(T('Vrije ruimte op %s overschrijven (%d doorgang(en))?\nDit kan lang duren. Bestaande bestanden blijven intact.') % (t['mount'], n)):
                 return
-            core.log('Vrije ruimte wissen: %s' % t['mount'])
-            self.terminal(core.wipe_free_script(t['mount'], n), title='Vrije ruimte wissen')
+            core.log(T('Vrije ruimte wissen: %s') % t['mount'])
+            self.terminal(core.wipe_free_script(t['mount'], n), title=T('Vrije ruimte wissen'))
         else:
             if t['in_use']:
-                self.warn('Deze schijf is in gebruik (er is iets van gekoppeld). Ontkoppel eerst alle partities.')
+                self.warn(T('Deze schijf is in gebruik (er is iets van gekoppeld). Ontkoppel eerst alle partities.'))
                 return
-            typed = self.ask_text('ALLE GEGEVENS op %s (%s, %s) worden onherroepelijk vernietigd.\n\nTyp de schijfnaam (%s) ter bevestiging:' %
-                                  (t['path'], t['model'] or 'onbekend model', core.fmt_size(t['size']), t['name']))
+            typed = self.ask_text(T('ALLE GEGEVENS op %s (%s, %s) worden onherroepelijk vernietigd.\n\nTyp de schijfnaam (%s) ter bevestiging:') %
+                                  (t['path'], t['model'] or T('onbekend model'), core.fmt_size(t['size']), t['name']))
             if (typed or '').strip() != t['name']:
-                self.info('Geannuleerd.')
+                self.info(T('Geannuleerd.'))
                 return
-            core.log('Hele schijf wissen: %s (%d doorgangen)' % (t['path'], n))
-            self.terminal(core.wipe_disk_script(t['path'], n), title='Schijf wissen')
+            core.log(T('Hele schijf wissen: %s (%d doorgangen)') % (t['path'], n))
+            self.terminal(core.wipe_disk_script(t['path'], n), title=T('Schijf wissen'))
 
     # =================================================================
     #  Tab: Opties
     # =================================================================
     def build_options(self):
-        pg = self.page(self.nb, 'Opties', 8)
+        pg = self.page(self.nb, T('Opties'), 8)
         pg.set_border_width(14)
-        self.chk_age = self.check('Tijdelijke bestanden alleen verwijderen als ze ouder zijn dan 24 uur (aanbevolen)', self.opt['age_filter'])
-        self.chk_secure = self.check('Veilig verwijderen: bestanden eerst overschrijven met nullen (trager)', self.opt['secure'])
-        self.chk_snap = self.check('Timeshift-momentopname maken voordat restanten worden opgeruimd', self.opt['snapshot_before_fix'])
-        self.chk_auto = self.check('Geopende browsers/apps automatisch sluiten bij opschonen (zonder te vragen)', self.opt['auto_close'])
+        self.chk_age = self.check(T('Tijdelijke bestanden alleen verwijderen als ze ouder zijn dan 24 uur (aanbevolen)'), self.opt['age_filter'])
+        self.chk_secure = self.check(T('Veilig verwijderen: bestanden eerst overschrijven met nullen (trager)'), self.opt['secure'])
+        self.chk_snap = self.check(T('Timeshift-momentopname maken voordat restanten worden opgeruimd'), self.opt['snapshot_before_fix'])
+        self.chk_auto = self.check(T('Geopende browsers/apps automatisch sluiten bij opschonen (zonder te vragen)'), self.opt['auto_close'])
         for c in (self.chk_age, self.chk_secure, self.chk_snap, self.chk_auto):
             c.connect('toggled', lambda *_: self.sync_options())
             pg.pack_start(c, False, False, 0)
-        l = self.lbl('Uitsluitingen (deze mappen/bestanden worden nooit opgeschoond):')
+        lr = self.bar()
+        lr.set_margin_top(10)
+        self.cmb_lang = Gtk.ComboBoxText()
+        self.lang_codes = ['auto', 'nl', 'en']
+        for name in (T('Automatisch (systeemtaal)'), 'Nederlands', 'English'):
+            self.cmb_lang.append_text(name)
+        cur = self.opt.get('lang', 'auto')
+        self.cmb_lang.set_active(self.lang_codes.index(cur) if cur in self.lang_codes else 0)
+        self.cmb_lang.connect('changed', lambda *_: self.on_lang_changed())
+        self.btn_restart = self.btn(T('Nu herstarten'), self.restart, 140)
+        self.btn_restart.set_no_show_all(True)
+        self.pack(lr, [self.lbl(T('Taal / Language:')), self.cmb_lang, self.btn_restart])
+        pg.pack_start(lr, False, False, 0)
+        l = self.lbl(T('Uitsluitingen (deze mappen/bestanden worden nooit opgeschoond):'))
         l.set_margin_top(14)
         pg.pack_start(l, False, False, 0)
-        self.lv_excl = LV([('Pad', 640, 's')])
+        self.lv_excl = LV([(T('Pad'), 640, 's')])
         self.lv_excl.view.set_headers_visible(False)
         self.lv_excl.widget.set_size_request(660, 170)
         self.lv_excl.widget.set_hexpand(False)
@@ -1395,19 +1411,33 @@ class App:
             self.lv_excl.add([e], e)
         pg.pack_start(self.lv_excl.widget, False, False, 0)
         b = self.bar()
-        self.pack(b, [self.btn('Map toevoegen...', lambda: self.excl_add(True), 140), self.btn('Bestand toevoegen...', lambda: self.excl_add(False), 150),
-                      self.btn('Verwijderen', self.excl_remove, 110)])
+        self.pack(b, [self.btn(T('Map toevoegen...'), lambda: self.excl_add(True), 140), self.btn(T('Bestand toevoegen...'), lambda: self.excl_add(False), 150),
+                      self.btn(T('Verwijderen'), self.excl_remove, 110)])
         pg.pack_start(b, False, False, 0)
         b2 = self.bar()
         b2.set_margin_top(14)
         logf = os.path.join(core.data_dir(), 'logboek.txt')
-        self.pack(b2, [self.btn('Logboek openen', lambda: (core.log('Logboek geopend') if not os.path.exists(logf) else None, core.open_path(logf)), 140),
-                       self.btn('Back-upmap openen', lambda: core.open_path(core.backup_root()), 150)])
+        self.pack(b2, [self.btn(T('Logboek openen'), lambda: (core.log(T('Logboek geopend')) if not os.path.exists(logf) else None, core.open_path(logf)), 140),
+                       self.btn(T('Back-upmap openen'), lambda: core.open_path(core.backup_root()), 150)])
         pg.pack_start(b2, False, False, 0)
-        about = self.lbl('%s %s - geen account, geen licentie, geen telemetrie, geen advertenties.\nInstellingen: %s' %
+        about = self.lbl(T('%s %s - geen account, geen licentie, geen telemetrie, geen advertenties.\nInstellingen: %s') %
                          (APP, VERSION, core.human_name(SETTINGS)), 'ss-hint')
         about.set_margin_top(14)
         pg.pack_start(about, False, False, 0)
+
+    def on_lang_changed(self):
+        i = self.cmb_lang.get_active()
+        if 0 <= i < len(self.lang_codes):
+            self.opt['lang'] = self.lang_codes[i]
+            self.save_settings()
+            self.btn_restart.show()
+            self.status(T('De nieuwe taal wordt gebruikt na een herstart.'))
+
+    def restart(self):
+        if self.busy and not self.confirm(T('Er loopt nog een taak. Toch herstarten?')):
+            return
+        self.on_close()
+        os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
 
     def excl_add(self, folder):
         p = self.choose(folder, core.home())
@@ -1430,11 +1460,12 @@ class App:
 
 
 def main():
+    ss_i18n.set_lang(ss_i18n.detect())
     if os.geteuid() == 0:
-        print('Start Sucking Simone als gewone gebruiker (zonder sudo). Voor systeemonderdelen wordt zelf om je wachtwoord gevraagd.')
+        print(T('Start Sucking Simone als gewone gebruiker (zonder sudo). Voor systeemonderdelen wordt zelf om je wachtwoord gevraagd.'))
         d = Gtk.MessageDialog(message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.OK, text=APP)
-        d.format_secondary_text('Start Sucking Simone als gewone gebruiker, dus niet met sudo.\n'
-                                'Voor systeemonderdelen vraagt het programma zelf om je wachtwoord.')
+        d.format_secondary_text(T('Start Sucking Simone als gewone gebruiker, dus niet met sudo.\n'
+                                'Voor systeemonderdelen vraagt het programma zelf om je wachtwoord.'))
         d.run()
         sys.exit(1)
     GLib.set_prgname('suckingsimone')

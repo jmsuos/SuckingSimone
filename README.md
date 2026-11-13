@@ -2,7 +2,9 @@
 
 ![Sucking Simone](logo.png)
 
-Een open, bloatware-vrij alternatief voor CCleaner, voor Windows en Linux.
+Een open, bloatware-vrij alternatief voor CCleaner, voor Windows en Linux. Beschikbaar in het Nederlands en het Engels.
+
+*An open, bloat-free alternative to CCleaner for Windows and Linux. Available in Dutch and English. The app follows your system language; change it under **Options → Language**.*
 
 - Geen account, licentie, upgrade-schermen, reclame of telemetrie
 - Geen achtergronddienst, geen tray-icoon en geen automatische updater
@@ -30,6 +32,6 @@ Beide versies hebben dezelfde indeling:
   - dubbele bestanden
   - systeemherstel
   - schijf wissen
-- **Opties**: uitsluitingen, veilig verwijderen, logboek
+- **Opties**: taal (Nederlands/English), uitsluitingen, veilig verwijderen, logboek
 
 Meer uitleg staat in de `LEESMIJ.md` in elke map.

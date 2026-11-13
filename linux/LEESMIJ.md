@@ -21,6 +21,12 @@ De Linux-versie (Mint, Ubuntu) van Sucking Simone, met dezelfde indeling als de 
 
 Start het programma als **gewone gebruiker** (dus niet met `sudo`). Voor systeemonderdelen, zoals de apt-cache, vraagt het zelf om je wachtwoord.
 
+## Taal / Language
+
+Sucking Simone is er in het **Nederlands** en het **Engels**. Standaard volgt het programma de taal van je systeem. Je kiest de taal zelf in **Opties → Taal / Language** en klikt dan op *Nu herstarten*.
+
+*Sucking Simone is available in **Dutch** and **English**. By default it follows your system language. To change it, go to **Options → Language / Taal** and click *Restart now*.*
+
 ## Functies
 
 | Tab | Wat het doet |

@@ -30,6 +30,10 @@ import time
 import xml.etree.ElementTree as ET
 from urllib.parse import quote, unquote, urlparse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ss_i18n  # noqa: E402
+from ss_i18n import T  # noqa: E402
+
 APP_ID = 'suckingsimone'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV_C = dict(os.environ, LC_ALL='C', LANG='C', LANGUAGE='C')
@@ -73,7 +77,7 @@ def fmt_size(b):
         if b >= f:
             val = b / f
             txt = ('%.2f' % val) if unit in ('TB', 'GB') else ('%.1f' % val) if unit == 'MB' else ('%.0f' % val)
-            return txt.replace('.', ',') + ' ' + unit
+            return (txt if ss_i18n.LANG == 'en' else txt.replace('.', ',')) + ' ' + unit
     return '%d B' % b
 
 
@@ -171,7 +175,7 @@ def act_apt_clean(it, opts):
 def measure_autoremove(it, opts):
     rc, out = run(['apt-get', '-s', 'autoremove'], timeout=120)
     n = len([l for l in out.splitlines() if l.startswith('Remv ')])
-    return {'bytes': -1, 'files': n, 'failed': 0, 'status': '%d pakket(ten) worden verwijderd' % n}
+    return {'bytes': -1, 'files': n, 'failed': 0, 'status': T('%d pakket(ten) worden verwijderd') % n}
 
 
 def act_autoremove(it, opts):
@@ -207,7 +211,7 @@ def measure_snaps(it, opts):
             tot += os.path.getsize('/var/lib/snapd/snaps/%s_%s.snap' % (name, rev))
         except OSError:
             pass
-    return {'bytes': tot, 'files': n, 'failed': 0, 'status': 'Wordt opgeschoond'}
+    return {'bytes': tot, 'files': n, 'failed': 0, 'status': T('Wordt opgeschoond')}
 
 
 def act_snaps(it, opts):
@@ -392,9 +396,9 @@ def analyze_item(it, opts):
     if it.measure:
         return it.measure(it, opts)
     if not it.paths:
-        return {'bytes': -1, 'files': None, 'failed': 0, 'status': 'Wordt uitgevoerd'}
+        return {'bytes': -1, 'files': None, 'failed': 0, 'status': T('Wordt uitgevoerd')}
     files, _ = collect(it, opts)
-    return {'bytes': sum(s for _, s in files), 'files': len(files), 'failed': 0, 'status': 'Wordt opgeschoond'}
+    return {'bytes': sum(s for _, s in files), 'files': len(files), 'failed': 0, 'status': T('Wordt opgeschoond')}
 
 
 def remove_files(it, opts):
@@ -411,7 +415,7 @@ def remove_files(it, opts):
             fail += 1
     for d in dirs:
         remove_empty_dirs(d)
-    st = ('%d overgeslagen (in gebruik/geen rechten)' % fail) if fail else 'Opgeschoond'
+    st = (T('%d overgeslagen (in gebruik/geen rechten)') % fail) if fail else T('Opgeschoond')
     return {'bytes': b, 'files': n, 'failed': fail, 'status': st}
 
 
@@ -423,27 +427,27 @@ def clean_item(it, opts):
             if pre and pre.get('bytes', -1) >= 0 and it.paths:
                 post = analyze_item(it, opts)
                 return {'bytes': max(0, pre['bytes'] - post['bytes']), 'files': max(0, (pre['files'] or 0) - (post['files'] or 0)),
-                        'failed': 0, 'status': 'Uitgevoerd'}
+                        'failed': 0, 'status': T('Uitgevoerd')}
             if pre:
-                return dict(pre, status='Uitgevoerd')
-            return {'bytes': -1, 'files': None, 'failed': 0, 'status': 'Uitgevoerd'}
+                return dict(pre, status=T('Uitgevoerd'))
+            return {'bytes': -1, 'files': None, 'failed': 0, 'status': T('Uitgevoerd')}
         return remove_files(it, opts)
     except Exception as e:  # noqa
-        return {'bytes': -1, 'files': None, 'failed': 1, 'status': 'Fout: %s' % e}
+        return {'bytes': -1, 'files': None, 'failed': 1, 'status': T('Fout: %s') % e}
 
 
 def run_root_clean(keys, opts):
     """Start de systeemonderdelen met pkexec. Geeft {key: resultaat} of {'_error': tekst} terug."""
     if not have('pkexec'):
-        return {'_error': 'pkexec ontbreekt; installeer het pakket "policykit-1" of "pkexec".'}
-    arg = json.dumps({'keys': keys, 'opts': {'secure': bool(opts.get('secure')), 'exclusions': list(opts.get('exclusions') or [])}})
+        return {'_error': T('pkexec ontbreekt; installeer het pakket "policykit-1" of "pkexec".')}
+    arg = json.dumps({'keys': keys, 'lang': ss_i18n.LANG, 'opts': {'secure': bool(opts.get('secure')), 'exclusions': list(opts.get('exclusions') or [])}})
     try:
         p = subprocess.run(['pkexec', sys.executable, os.path.abspath(__file__), '--root-clean', arg],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=7200)
     except (OSError, subprocess.SubprocessError) as e:
         return {'_error': str(e)}
     if p.returncode in (126, 127):
-        return {'_error': 'Geen toestemming gekregen (wachtwoord geannuleerd).'}
+        return {'_error': T('Geen toestemming gekregen (wachtwoord geannuleerd).')}
     res = {}
     for line in p.stdout.splitlines():
         try:
@@ -452,13 +456,14 @@ def run_root_clean(keys, opts):
         except (ValueError, KeyError):
             pass
     if not res and p.returncode != 0:
-        res['_error'] = (p.stderr or 'Onbekende fout').strip()[-300:]
+        res['_error'] = (p.stderr or T('Onbekende fout')).strip()[-300:]
     return res
 
 
 def root_clean_main(arg):
     """Draait als root. Voert alleen vooraf gedefinieerde systeemonderdelen uit."""
     data = json.loads(arg)
+    ss_i18n.set_lang(data.get('lang', 'nl'))
     opts = {'secure': bool(data.get('opts', {}).get('secure')), 'exclusions': [str(x) for x in data.get('opts', {}).get('exclusions', [])],
             'age_filter': True}
     items = {i.key: i for i in build_items('/root') if i.root}
@@ -581,7 +586,7 @@ def scan_dpkg_rc():
     for l in out.splitlines():
         if l.startswith('rc'):
             pkg = l.split('\t', 1)[-1].strip()
-            res.append(issue('Pakketten', 'Configuratieresten van verwijderd pakket', pkg, 'dpkg', 'dpkg_rc', pkg))
+            res.append(issue(T('Pakketten'), T('Configuratieresten van verwijderd pakket'), pkg, 'dpkg', 'dpkg_rc', pkg))
     return res
 
 
@@ -590,20 +595,20 @@ def _scan_desktop_dir(d, cat, label):
     for p in sorted(glob.glob(os.path.join(d, '*.desktop'))):
         miss = desktop_target_missing(p)
         if miss:
-            res.append(issue(cat, '%s verwijst naar ontbrekend programma' % label, miss, human_name(p), 'move', p))
+            res.append(issue(cat, T('%s verwijst naar ontbrekend programma') % label, miss, human_name(p), 'move', p))
     return res
 
 
 def scan_menu_desktop():
-    return _scan_desktop_dir(os.path.join(home(), '.local/share/applications'), 'Menu', 'Menu-item')
+    return _scan_desktop_dir(os.path.join(home(), '.local/share/applications'), T('Menu'), T('Menu-item'))
 
 
 def scan_desktop_shortcuts():
-    return _scan_desktop_dir(desktop_dir(), 'Bureaublad', 'Snelkoppeling')
+    return _scan_desktop_dir(desktop_dir(), T('Bureaublad'), T('Snelkoppeling'))
 
 
 def scan_autostart_broken():
-    return _scan_desktop_dir(os.path.join(home(), '.config/autostart'), 'Opstarten', 'Opstartitem')
+    return _scan_desktop_dir(os.path.join(home(), '.config/autostart'), T('Opstarten'), T('Opstartitem'))
 
 
 XBEL_NS = {'bookmark': 'http://www.freedesktop.org/standards/desktop-bookmarks',
@@ -622,7 +627,7 @@ def scan_recent():
         if href.startswith('file://'):
             fp = unquote(urlparse(href).path)
             if not os.path.exists(fp):
-                res.append(issue('Recente bestanden', 'Bestand bestaat niet meer', human_name(fp), '~/.local/share/recently-used.xbel', 'recent', href))
+                res.append(issue(T('Recente bestanden'), T('Bestand bestaat niet meer'), human_name(fp), '~/.local/share/recently-used.xbel', 'recent', href))
     return res
 
 
@@ -645,7 +650,7 @@ def scan_broken_symlinks(max_depth=6):
             if n in SKIP_LINKS or not os.path.islink(p):
                 continue
             if not os.path.exists(p):
-                res.append(issue('Koppelingen', 'Kapotte symbolische koppeling', os.readlink(p), human_name(p), 'move', p))
+                res.append(issue(T('Koppelingen'), T('Kapotte symbolische koppeling'), os.readlink(p), human_name(p), 'move', p))
     return res
 
 
@@ -727,7 +732,7 @@ def fix_residues(issues, bdir):
             ok += len(pkgs)
         else:
             fail += len(pkgs)
-    log('Restanten: %d opgelost, %d mislukt. Back-up: %s' % (ok, fail, bdir))
+    log(T('Restanten: %d opgelost, %d mislukt. Back-up: %s') % (ok, fail, bdir))
     return ok, fail
 
 
@@ -787,7 +792,7 @@ def restore_backup(bdir):
             ok += 1
         except OSError:
             fail += 1
-    log('Back-up teruggezet: %s (%d ok, %d mislukt)' % (bdir, ok, fail))
+    log(T('Back-up teruggezet: %s (%d ok, %d mislukt)') % (bdir, ok, fail))
     return ok, fail
 
 
@@ -837,7 +842,7 @@ def list_programs(show_all=False):
                     continue
                 f = '/var/lib/snapd/snaps/%s_%s.snap' % (parts[0], parts[2])
                 size = os.path.getsize(f) if os.path.exists(f) else -1
-                progs.append({'type': 'Snap', 'name': parts[0], 'id': parts[0], 'desc': 'Uitgever: ' + parts[4] if len(parts) > 4 else '',
+                progs.append({'type': 'Snap', 'name': parts[0], 'id': parts[0], 'desc': T('Uitgever: ') + parts[4] if len(parts) > 4 else '',
                               'version': parts[1], 'size': size, 'date': '', 'ts': 0})
     progs.sort(key=lambda p: p['name'].lower())
     return progs
@@ -994,7 +999,7 @@ def startup_entries():
             # door de gebruiker 'verwijderd' systeemitem: niet meer tonen
             continue
         enabled = not hidden and d.get('X-GNOME-Autostart-enabled', 'true').lower() != 'false'
-        loc = 'Autostart (gebruiker)' if up and not sp else ('Autostart (systeem, aangepast)' if up else 'Autostart (systeem)')
+        loc = T('Autostart (gebruiker)') if up and not sp else (T('Autostart (systeem, aangepast)') if up else T('Autostart (systeem)'))
         res.append({'kind': 'autostart', 'name': desktop_name(d) or fn, 'command': d.get('Exec', ''), 'location': loc,
                     'enabled': enabled, 'file': fn, 'user_path': up, 'sys_path': sp})
     if have('systemctl'):
@@ -1002,7 +1007,7 @@ def startup_entries():
         for l in out.splitlines():
             parts = l.split()
             if len(parts) >= 2 and parts[1] in ('enabled', 'disabled') and '@' not in parts[0]:
-                res.append({'kind': 'systemd', 'name': parts[0], 'command': 'systemctl --user', 'location': 'Gebruikersservice (systemd)',
+                res.append({'kind': 'systemd', 'name': parts[0], 'command': 'systemctl --user', 'location': T('Gebruikersservice (systemd)'),
                             'enabled': parts[1] == 'enabled', 'file': parts[0], 'user_path': None, 'sys_path': None})
     return res
 
@@ -1026,7 +1031,7 @@ def startup_set_enabled(e, on):
     set_desktop_key(p, 'X-GNOME-Autostart-enabled', 'true' if on else 'false')
     if on:
         set_desktop_key(p, 'Hidden', 'false')
-    log('Opstartitem %s: %s' % ('ingeschakeld' if on else 'uitgeschakeld', e['name']))
+    log(T('Opstartitem %s: %s') % (T('ingeschakeld') if on else T('uitgeschakeld'), e['name']))
     return True
 
 
@@ -1039,7 +1044,7 @@ def startup_delete(e):
     else:
         bdir = new_backup_dir('opstarten')
         move_to_backup([e['user_path']], bdir)
-    log('Opstartitem verwijderd: %s' % e['name'])
+    log(T('Opstartitem verwijderd: %s') % e['name'])
     return True
 
 
@@ -1066,7 +1071,7 @@ def nemo_actions():
     if dis is None:
         return None
     res = []
-    for d, label in (('/usr/share/nemo/actions', 'Systeem'), (os.path.join(home(), '.local/share/nemo/actions'), 'Gebruiker')):
+    for d, label in (('/usr/share/nemo/actions', T('Systeem')), (os.path.join(home(), '.local/share/nemo/actions'), T('Gebruiker'))):
         for p in sorted(glob.glob(os.path.join(d, '*.nemo_action'))):
             e = _desktop_entry(p)
             fn = os.path.basename(p)
@@ -1083,7 +1088,7 @@ def nemo_set_enabled(files, on):
         elif not on and f not in dis:
             dis.append(f)
     rc, _ = run(['gsettings', 'set', 'org.nemo.plugins', 'disabled-actions', str(dis)])
-    log('Nemo-acties %s: %s' % ('ingeschakeld' if on else 'uitgeschakeld', ', '.join(files)))
+    log(T('Nemo-acties %s: %s') % (T('ingeschakeld') if on else T('uitgeschakeld'), ', '.join(files)))
     return rc == 0
 
 
@@ -1150,9 +1155,9 @@ def list_extensions():
 def remove_extension(e):
     p = e['path']
     if not p or not os.path.exists(p):
-        raise OSError('Pad niet gevonden')
+        raise OSError(T('Pad niet gevonden'))
     if not os.path.realpath(p).startswith(os.path.realpath(e['profile_dir']) + '/'):
-        raise OSError('Onverwacht pad, niet verwijderd')
+        raise OSError(T('Onverwacht pad, niet verwijderd'))
     if os.path.isdir(p):
         shutil.rmtree(p)
     else:
@@ -1162,7 +1167,7 @@ def remove_extension(e):
             sp = os.path.join(e['profile_dir'], sub, e['id'])
             if os.path.isdir(sp):
                 shutil.rmtree(sp, ignore_errors=True)
-    log('Extensie verwijderd: %s - %s' % (e['browser'], e['name']))
+    log(T('Extensie verwijderd: %s - %s') % (e['browser'], e['name']))
 
 
 # =====================================================================
@@ -1290,7 +1295,7 @@ def parse_timeshift_list(text):
             when = time.strftime('%d-%m-%Y %H:%M', time.strptime(name, '%Y-%m-%d_%H-%M-%S'))
         except ValueError:
             when = name
-        tagmap = {'O': 'Handmatig', 'B': 'Bij opstarten', 'H': 'Elk uur', 'D': 'Dagelijks', 'W': 'Wekelijks', 'M': 'Maandelijks'}
+        tagmap = {'O': T('Handmatig'), 'B': T('Bij opstarten'), 'H': T('Elk uur'), 'D': T('Dagelijks'), 'W': T('Wekelijks'), 'M': T('Maandelijks')}
         tagtxt = ', '.join(tagmap.get(t, t) for t in tags.split() if t) if tags else ''
         res.append({'num': num, 'name': name, 'when': when, 'tags': tagtxt, 'desc': desc})
     return res
@@ -1298,14 +1303,14 @@ def parse_timeshift_list(text):
 
 def timeshift_list():
     if not have('timeshift'):
-        return None, 'Timeshift is niet geïnstalleerd.'
+        return None, T('Timeshift is niet geïnstalleerd.')
     try:
         p = subprocess.run(['pkexec', 'timeshift', '--list', '--scripted'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            text=True, env=ENV_C, timeout=300)
     except (OSError, subprocess.SubprocessError) as e:
         return None, str(e)
     if p.returncode in (126, 127):
-        return None, 'Geen toestemming gekregen.'
+        return None, T('Geen toestemming gekregen.')
     return parse_timeshift_list(p.stdout), p.stdout
 
 
@@ -1314,7 +1319,7 @@ def timeshift_create(comment):
         p = subprocess.run(['pkexec', 'timeshift', '--create', '--comments', comment, '--scripted'],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV_C, timeout=7200)
         ok = p.returncode == 0
-        log('Timeshift-momentopname %s: %s' % ('gemaakt' if ok else 'mislukt', comment))
+        log(T('Timeshift-momentopname %s: %s') % (T('gemaakt') if ok else T('mislukt'), comment))
         return ok, p.stdout[-600:]
     except (OSError, subprocess.SubprocessError) as e:
         return False, str(e)
@@ -1325,7 +1330,7 @@ def timeshift_delete(names):
     try:
         p = subprocess.run(['pkexec', 'bash', '-c', cmd, 'bash'] + list(names), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            text=True, env=ENV_C, timeout=3600)
-        log('Timeshift-momentopnamen verwijderd: %s' % ', '.join(names))
+        log(T('Timeshift-momentopnamen verwijderd: %s') % ', '.join(names))
         return p.returncode == 0, p.stdout[-600:]
     except (OSError, subprocess.SubprocessError) as e:
         return False, str(e)
@@ -1384,21 +1389,21 @@ def list_disks():
 
 def wipe_free_script(mount, passes):
     tgt = shlex.quote(os.path.join(mount, '.suckingsimone-wipe.tmp'))
-    lines = ['echo "Vrije ruimte op %s wordt overschreven (%d doorgang(en)). Dit kan lang duren..."' % (mount.replace('"', ''), passes)]
+    lines = [T('echo "Vrije ruimte op %s wordt overschreven (%d doorgang(en)). Dit kan lang duren..."') % (mount.replace('"', ''), passes)]
     for i in range(passes):
         src = '/dev/zero' if i % 2 == 0 else '/dev/urandom'
-        lines.append('echo; echo "Doorgang %d van %d (%s)"' % (i + 1, passes, 'nullen' if src == '/dev/zero' else 'willekeurig'))
+        lines.append(T('echo; echo "Doorgang %d van %d (%s)"') % (i + 1, passes, T('nullen') if src == '/dev/zero' else T('willekeurig')))
         lines.append('sudo dd if=%s of=%s bs=4M status=progress conv=fsync || true' % (src, tgt))
-        lines.append('echo "(De melding \'No space left on device\' is hier normaal: de schijf is dan vol geschreven.)"')
+        lines.append(T('echo "(De melding \'No space left on device\' is hier normaal: de schijf is dan vol geschreven.)"'))
         lines.append('sudo sync; sudo rm -f %s' % tgt)
-    lines.append('echo; echo "Klaar."')
+    lines.append(T('echo; echo "Klaar."'))
     return lines
 
 
 def wipe_disk_script(dev, passes):
     q = shlex.quote(dev)
-    return ['echo "ALLE GEGEVENS OP %s WORDEN VERNIETIGD (%d doorgang(en))."' % (dev, passes),
-            'sudo shred -v -n %d -z %s' % (int(passes), q), 'echo; echo "Klaar."']
+    return [T('echo "ALLE GEGEVENS OP %s WORDEN VERNIETIGD (%d doorgang(en))."') % (dev, passes),
+            'sudo shred -v -n %d -z %s' % (int(passes), q), T('echo; echo "Klaar."')]
 
 
 # =====================================================================
@@ -1426,7 +1431,7 @@ def run_in_terminal(lines, title='Sucking Simone'):
         f.write('printf "\\033]0;%s\\007"\n' % title.replace('"', ''))
         for l in lines:
             f.write(l + '\n')
-        f.write('echo\nread -rp "Druk op Enter om dit venster te sluiten..." _\n')
+        f.write(T('echo\nread -rp "Druk op Enter om dit venster te sluiten..." _\n'))
     os.chmod(path, 0o700)
     cmd = terminal_command(path)
     if not cmd:
@@ -1471,7 +1476,7 @@ def system_info():
     except OSError:
         pass
     desk = os.environ.get('XDG_CURRENT_DESKTOP', '').replace('X-', '')
-    return '%s (kernel %s%s)\n%s\n%s werkgeheugen' % (distro, os.uname().release, (', ' + desk) if desk else '', cpu, fmt_size(mem))
+    return T('%s (kernel %s%s)\n%s\n%s werkgeheugen') % (distro, os.uname().release, (', ' + desk) if desk else '', cpu, fmt_size(mem))
 
 
 # =====================================================================
@@ -1483,4 +1488,4 @@ if __name__ == '__main__':
     elif len(sys.argv) >= 3 and sys.argv[1] == '--purge-rc' and os.geteuid() == 0:
         purge_rc_main(sys.argv[2])
     else:
-        print('Start de grafische versie met: python3 suckingsimone.py')
+        print(T('Start de grafische versie met: python3 suckingsimone.py'))
