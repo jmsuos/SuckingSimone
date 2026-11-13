@@ -16,6 +16,12 @@ Een open, bloatware-vrij alternatief voor CCleaner. Eén PowerShell-script met e
 
 Krijg je een melding over "Mark of the Web" of een geblokkeerd script? Klik dan met rechts op `SuckingSimone.ps1` → *Eigenschappen* → vink **Blokkering opheffen** aan.
 
+## Taal / Language
+
+Sucking Simone is er in het **Nederlands** en het **Engels**. Standaard volgt het programma de taal van je systeem. Je kiest de taal zelf in **Opties → Taal / Language** en klikt dan op *Nu herstarten*.
+
+*Sucking Simone is available in **Dutch** and **English**. By default it follows your system language. To change it, go to **Options → Language / Taal** and click *Restart now*.*
+
 ## Functies
 
 | Tab | Wat het doet |

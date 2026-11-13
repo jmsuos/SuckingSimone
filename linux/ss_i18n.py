@@ -1,0 +1,412 @@
+# -*- coding: utf-8 -*-
+"""
+Sucking Simone - vertalingen / translations.
+
+De Nederlandse tekst is de sleutel; EN bevat de Engelse vertaling.
+The Dutch text is the key; EN holds the English translation.
+"""
+import os
+
+LANG = 'nl'
+
+
+def detect():
+    """Systeemtaal: Nederlands als de locale met 'nl' begint, anders Engels."""
+    for var in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+        v = os.environ.get(var, '')
+        if v and v not in ('C', 'POSIX', 'C.UTF-8'):
+            return 'nl' if v.lower().startswith('nl') else 'en'
+    return 'en'
+
+
+def resolve(choice):
+    return choice if choice in ('nl', 'en') else detect()
+
+
+def set_lang(lang):
+    global LANG
+    LANG = lang if lang in ('nl', 'en') else 'nl'
+
+
+def T(s):
+    if LANG == 'en' and s:
+        return EN.get(s, s)
+    return s
+
+
+EN = {
+    # ---- algemeen / general ----
+    '%s %s - zuigt je pc schoon': '%s %s - sucks your PC clean',
+    'Gereed': 'Ready',
+    'Annuleren': 'Cancel',
+    'Kies een map': 'Choose a folder',
+    'Kies een bestand': 'Choose a file',
+    'Kiezen': 'Choose',
+    'Er loopt al een taak. Wacht tot die klaar is (of klik op Stoppen).': 'A task is already running. Wait until it has finished (or click Stop).',
+    'Er ging iets mis:\n%s': 'Something went wrong:\n%s',
+    'Geen terminalprogramma gevonden (bijvoorbeeld gnome-terminal of xterm).': 'No terminal program found (for example gnome-terminal or xterm).',
+    'Bezig in het terminalvenster...': 'Working in the terminal window...',
+    'Extra': 'Tools',
+    "Programma's verwijderen": 'Uninstall programs',
+    'Overzicht': 'Overview',
+    'Alles': 'All',
+    'Automatisch (systeemtaal)': 'Automatic (system language)',
+    'Nu herstarten': 'Restart now',
+    'Taal / Language:': 'Language / Taal:',
+    'De nieuwe taal wordt gebruikt na een herstart.': 'The new language will be used after a restart.',
+    'Er loopt nog een taak. Toch herstarten?': 'A task is still running. Restart anyway?',
+
+    # ---- overzicht / overview ----
+    'Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.': 'Sucks away all your junk. No account, no license, no ads.',
+    'Snelle controle uitvoeren': 'Run quick check',
+    'Rommel opschonen': 'Clean up junk',
+    'Klik op "Snelle controle uitvoeren" voor een overzicht van rommel, opstartprogramma\'s, updates en schijfruimte.':
+        'Click "Run quick check" for an overview of junk, startup programs, updates and disk space.',
+    'Rommel (geselecteerde onderdelen):   %s': 'Junk (selected items):   %s',
+    "Opstartprogramma's tellen...": 'Counting startup programs...',
+    "Opstartprogramma's ingeschakeld:   %d  (plus %d gebruikersservices)": 'Startup programs enabled:   %d  (plus %d user services)',
+    'Station %s   %s vrij van %s (%d%%)%s': 'Drive %s   %s free of %s (%d%%)%s',
+    '  <- weinig ruimte!': '  <- low on space!',
+    'Timeshift (systeemherstel):   %s': 'Timeshift (system restore):   %s',
+    'geïnstalleerd': 'installed',
+    'niet geïnstalleerd': 'not installed',
+    'Software-updates zoeken...': 'Looking for software updates...',
+    'Software-updates beschikbaar:   %d': 'Software updates available:   %d',
+    'Snelle controle voltooid': 'Quick check completed',
+    '%s (kernel %s%s)\n%s\n%s werkgeheugen': '%s (kernel %s%s)\n%s\n%s memory',
+
+    # ---- opschonen / cleaning ----
+    'Opschonen': 'Clean',
+    'Onderdeel': 'Item',
+    'Bestanden': 'Files',
+    'Grootte': 'Size',
+    'Resultaat': 'Result',
+    'Analyseren': 'Analyze',
+    'Standaardselectie': 'Default selection',
+    "De volgende programma's zijn nog geopend: %s\n\nWil je ze sluiten zodat ze ook opgeschoond kunnen worden?":
+        'The following programs are still open: %s\n\nDo you want to close them so they can be cleaned as well?',
+    'Overslaan': 'Skip',
+    'Sluiten en opschonen': 'Close and clean',
+    'Vink eerst een of meer onderdelen aan.': 'Tick one or more items first.',
+    'Weet je zeker dat je %d onderdelen wilt opschonen?\nVerwijderde bestanden komen niet in de prullenbak.':
+        'Are you sure you want to clean %d items?\nDeleted files do not go to the trash.',
+    'Wordt opgeschoond': 'Will be cleaned',
+    'Wordt uitgevoerd': 'Will be run',
+    'Uitgevoerd': 'Done',
+    'Opgeschoond': 'Cleaned',
+    'Analyseren: %s - %s': 'Analyzing: %s - %s',
+    'Systeemonderdelen opschonen (wachtwoord nodig)...': 'Cleaning system items (password required)...',
+    'Niet uitgevoerd: ': 'Not run: ',
+    'Analyse voltooid: %s kan worden vrijgemaakt (%d bestanden).': 'Analysis complete: %s can be freed (%d files).',
+    'Opschonen voltooid: %s vrijgemaakt (%d bestanden verwijderd%s)': 'Cleaning complete: %s freed (%d files deleted%s)',
+    ', %d overgeslagen': ', %d skipped',
+    '%d pakket(ten) worden verwijderd': '%d package(s) will be removed',
+    '%d overgeslagen (in gebruik/geen rechten)': '%d skipped (in use/no permission)',
+    'Fout: %s': 'Error: %s',
+    'pkexec ontbreekt; installeer het pakket "policykit-1" of "pkexec".': 'pkexec is missing; install the "policykit-1" or "pkexec" package.',
+    'Geen toestemming gekregen (wachtwoord geannuleerd).': 'Permission not granted (password cancelled).',
+    'Onbekende fout': 'Unknown error',
+    'onbekend': 'unknown',
+
+    # categorieën en onderdelen / categories and items
+    'Systeem': 'System',
+    'Gebruiker': 'User',
+    'Toepassingen': 'Applications',
+    'Mozilla Firefox': 'Mozilla Firefox',
+    'APT-pakketcache': 'APT package cache',
+    'Overbodige pakketten (autoremove)': 'Unneeded packages (autoremove)',
+    'Systeemlogboek (journal, ouder dan 14 dagen)': 'System log (journal, older than 14 days)',
+    'Oude logbestanden': 'Old log files',
+    'Crashrapporten': 'Crash reports',
+    'Tijdelijke systeembestanden (/var/tmp, ouder dan 7 dagen)': 'Temporary system files (/var/tmp, older than 7 days)',
+    'DNS-cache': 'DNS cache',
+    'Oude Snap-versies': 'Old Snap revisions',
+    'Ongebruikte Flatpak-onderdelen': 'Unused Flatpak runtimes',
+    'Prullenbak legen': 'Empty trash',
+    'Miniaturencache': 'Thumbnail cache',
+    'Tijdelijke bestanden (eigen bestanden in /tmp)': 'Temporary files (your own files in /tmp)',
+    'Oude sessiefoutlogs': 'Old session error logs',
+    'Recent gebruikte bestanden': 'Recently used files',
+    'Klembord': 'Clipboard',
+    'Volledige gebruikerscache (~/.cache)': 'Entire user cache (~/.cache)',
+    'Internetcache': 'Internet cache',
+    'Geschiedenis en downloadlijst': 'History and download list',
+    'Cookies': 'Cookies',
+    'Sessie (open tabbladen)': 'Session (open tabs)',
+    'Formuliergeschiedenis': 'Form history',
+    'Thunderbird (cache)': 'Thunderbird (cache)',
+    'Spotify (cache)': 'Spotify (cache)',
+    'Discord (cache)': 'Discord (cache)',
+    'Visual Studio Code (cache)': 'Visual Studio Code (cache)',
+    'Steam (webcache)': 'Steam (web cache)',
+    'pip (Python-cache)': 'pip (Python cache)',
+    'npm (Node-cache)': 'npm (Node cache)',
+    'Yarn (cache)': 'Yarn (cache)',
+    'Flatpak-apps (cache)': 'Flatpak apps (cache)',
+    'Door cookies te verwijderen word je op (bijna) alle websites uitgelogd.': 'Deleting cookies will sign you out of (almost) all websites.',
+    'Je open tabbladen worden bij de volgende start niet meer hersteld.': 'Your open tabs will not be restored the next time you start the browser.',
+    'Hiermee worden pakketten verwijderd die niet meer nodig zijn (zoals oude kernels en losse afhankelijkheden). Controleer zo nodig eerst met "Analyseren" hoeveel het er zijn.':
+        'This removes packages that are no longer needed (such as old kernels and leftover dependencies). If you like, check first with "Analyze" how many there are.',
+    "Dit leegt de complete cache van al je programma's. Dat is veilig, maar programma's kunnen de eerste keer daarna trager starten. Sluit eerst je programma's.":
+        'This empties the entire cache of all your programs. That is safe, but programs may start more slowly the first time afterwards. Close your programs first.',
+
+    # ---- restanten / leftovers ----
+    'Restanten': 'Leftovers',
+    'Voor elke reparatie wordt eerst een back-up gemaakt in:\n%s': 'Before every repair a backup is made in:\n%s',
+    'Probleem': 'Problem',
+    'Gegevens': 'Data',
+    'Locatie': 'Location',
+    'Zoeken naar problemen': 'Scan for issues',
+    'Geselecteerde oplossen': 'Fix selected',
+    'Alles (de)selecteren': '(De)select all',
+    'Locatie openen': 'Open location',
+    'Back-up terugzetten...': 'Restore backup...',
+    'Controleren: %s': 'Checking: %s',
+    '%d problemen gevonden': '%d issues found',
+    'Er zijn geen problemen geselecteerd.': 'No issues are selected.',
+    '%d problemen oplossen?\nEr wordt eerst een back-up gemaakt.': 'Fix %d issues?\nA backup will be made first.',
+    'Timeshift-momentopname maken...': 'Creating Timeshift snapshot...',
+    'Sucking Simone - voor het opruimen van restanten': 'Sucking Simone - before cleaning up leftovers',
+    'Problemen oplossen...': 'Fixing issues...',
+    '%d problemen opgelost, %d mislukt.\n\nBack-up opgeslagen in:\n%s': '%d issues fixed, %d failed.\n\nBackup saved in:\n%s',
+    'Deze map is geen back-up van Sucking Simone (manifest.json ontbreekt).': 'This folder is not a Sucking Simone backup (manifest.json is missing).',
+    '%d onderdelen teruggezet, %d mislukt.': '%d items restored, %d failed.',
+    '\n\nDe kopieën van pakketconfiguratie staan in de submap "dpkg-config"; die kun je zo nodig handmatig terugzetten.':
+        '\n\nThe copies of package configuration are in the "dpkg-config" subfolder; you can restore them manually if needed.',
+    'Configuratieresten van verwijderde pakketten': 'Configuration leftovers of removed packages',
+    'Kapotte menu-items': 'Broken menu entries',
+    'Kapotte bureaubladsnelkoppelingen': 'Broken desktop shortcuts',
+    'Kapotte opstartitems': 'Broken startup entries',
+    'Recente bestanden die niet meer bestaan': 'Recent files that no longer exist',
+    'Kapotte symbolische koppelingen (persoonlijke map)': 'Broken symbolic links (home folder)',
+    'Configuratieresten van verwijderd pakket': 'Configuration leftovers of removed package',
+    'Pakketten': 'Packages',
+    '%s verwijst naar ontbrekend programma': '%s points to a missing program',
+    'Menu': 'Menu',
+    'Menu-item': 'Menu entry',
+    'Bureaublad': 'Desktop',
+    'Snelkoppeling': 'Shortcut',
+    'Opstartitem': 'Startup entry',
+    'Recente bestanden': 'Recent files',
+    'Bestand bestaat niet meer': 'File no longer exists',
+    'Koppelingen': 'Links',
+    'Kapotte symbolische koppeling': 'Broken symbolic link',
+    'Restanten: %d opgelost, %d mislukt. Back-up: %s': 'Leftovers: %d fixed, %d failed. Backup: %s',
+    'Back-up teruggezet: %s (%d ok, %d mislukt)': 'Backup restored: %s (%d ok, %d failed)',
+
+    # ---- programma's / programs ----
+    'Opstarten': 'Startup',
+    'Contextmenu': 'Context menu',
+    'Browser-extensies': 'Browser extensions',
+    'Schijf wissen': 'Drive wiper',
+    'Alle pakketten tonen': 'Show all packages',
+    'Zoeken:': 'Search:',
+    'Verwijderen': 'Remove',
+    'Volledig verwijderen': 'Remove completely',
+    'Opnieuw installeren': 'Reinstall',
+    'Map openen': 'Open folder',
+    'Vernieuwen': 'Refresh',
+    'Naam': 'Name',
+    'Omschrijving': 'Description',
+    'Versie': 'Version',
+    'Geïnstalleerd': 'Installed',
+    'Soort': 'Type',
+    "Programma's ophalen...": 'Loading programs...',
+    "%d programma's": '%d programs',
+    'volledig verwijderen (inclusief instellingen)': 'remove completely (including settings)',
+    'opnieuw installeren': 'reinstall',
+    'verwijderen': 'remove',
+    "Wil je '%(name)s' %(action)s?": "Do you want to %(action)s '%(name)s'?",
+    'Programma %s: %s': 'Program %s: %s',
+    'Geen map gevonden voor dit programma.': 'No folder found for this program.',
+    'Uitgever: ': 'Publisher: ',
+
+    # ---- updates ----
+    'Software-updates': 'Software updates',
+    'Controleren op updates': 'Check for updates',
+    'Pakketbronnen vernieuwen': 'Refresh package sources',
+    'Geselecteerde bijwerken': 'Update selected',
+    'Alles bijwerken': 'Update all',
+    'Updatebeheer openen': 'Open Update Manager',
+    'APT, Flatpak en Snap': 'APT, Flatpak and Snap',
+    'Huidige versie': 'Current version',
+    'Nieuwe versie': 'New version',
+    'Bron': 'Source',
+    'Zoeken naar updates...': 'Looking for updates...',
+    '%d updates beschikbaar': '%d updates available',
+    "Vink eerst een of meer programma's aan.": 'Tick one or more programs first.',
+    'Updates: ': 'Updates: ',
+    'Alle beschikbare updates installeren?': 'Install all available updates?',
+    'Alle updates installeren': 'Installing all updates',
+
+    # ---- stuurprogramma's / drivers ----
+    "Stuurprogramma's": 'Drivers',
+    'Lijst laden': 'Load list',
+    'Stuurprogrammabeheer': 'Driver Manager',
+    "Extra stuurprogramma's": 'Additional drivers',
+    'Firmware-updates (fwupd)': 'Firmware updates (fwupd)',
+    'Hardware-overzicht': 'Hardware overview',
+    'Apparaat': 'Device',
+    'Stuurprogramma': 'Driver',
+    '%d apparaten': '%d devices',
+
+    # ---- opstarten / startup ----
+    'Inschakelen': 'Enable',
+    'Uitschakelen': 'Disable',
+    'Opdracht': 'Command',
+    'Aan': 'On',
+    'Uit': 'Off',
+    "Kon '%s' niet wijzigen.": "Could not change '%s'.",
+    "Kon '%s' niet wijzigen: %s": "Could not change '%s': %s",
+    '%d opstartitem(s) verwijderen?\nTip: uitschakelen is makkelijker terug te draaien.': 'Remove %d startup item(s)?\nTip: disabling is easier to undo.',
+    "'%s' is een service; die kun je alleen uitschakelen.": "'%s' is a service; it can only be disabled.",
+    "Kon '%s' niet verwijderen: %s": "Could not remove '%s': %s",
+    'Dit is een systemd-gebruikersservice. Bekijk hem met: systemctl --user status %s': 'This is a systemd user service. Inspect it with: systemctl --user status %s',
+    'Autostart (gebruiker)': 'Autostart (user)',
+    'Autostart (systeem, aangepast)': 'Autostart (system, modified)',
+    'Autostart (systeem)': 'Autostart (system)',
+    'Gebruikersservice (systemd)': 'User service (systemd)',
+    'Opstartitem %s: %s': 'Startup item %s: %s',
+    'ingeschakeld': 'enabled',
+    'uitgeschakeld': 'disabled',
+    'Opstartitem verwijderd: %s': 'Startup item removed: %s',
+
+    # ---- contextmenu ----
+    'Acties in het rechtermuisknopmenu van Nemo (bestandsbeheer).': 'Actions in the right-click menu of Nemo (file manager).',
+    'Waar': 'Where',
+    'Nemo (bestandsbeheer van Linux Mint) is niet gevonden.': 'Nemo (the Linux Mint file manager) was not found.',
+    'Nemo-acties %s: %s': 'Nemo actions %s: %s',
+
+    # ---- extensies / extensions ----
+    'Sluit de browser voordat je extensies verwijdert.': 'Close the browser before removing extensions.',
+    'Profiel': 'Profile',
+    '%d extensies gevonden': '%d extensions found',
+    '%d extensie(s) verwijderen?': 'Remove %d extension(s)?',
+    'Pad niet gevonden': 'Path not found',
+    'Onverwacht pad, niet verwijderd': 'Unexpected path, not removed',
+    'Extensie verwijderd: %s - %s': 'Extension removed: %s - %s',
+
+    # ---- schijfanalyse / disk analyzer ----
+    'Schijfanalyse': 'Disk analyzer',
+    'Map:': 'Folder:',
+    'Bladeren...': 'Browse...',
+    'Stoppen': 'Stop',
+    'Tonen in bestandsbeheer': 'Show in file manager',
+    'Naar prullenbak': 'Move to trash',
+    'Categorie': 'Category',
+    'Bestand': 'File',
+    'Gewijzigd': 'Modified',
+    'Map': 'Folder',
+    'Deze map bestaat niet.': 'This folder does not exist.',
+    'Schijfanalyse... %d bestanden (%s)': 'Analyzing disk... %d files (%s)',
+    'Analyse klaar: %d bestanden, %s': 'Analysis done: %d files, %s',
+    '%d bestand(en) naar de prullenbak verplaatsen?': 'Move %d file(s) to the trash?',
+    'Afbeeldingen': 'Images',
+    'Archieven': 'Archives',
+    'Documenten': 'Documents',
+    'E-mail': 'Email',
+    'Muziek': 'Music',
+    "Programma's": 'Programs',
+    'Video': 'Video',
+    'Overig': 'Other',
+
+    # ---- dubbele bestanden / duplicate finder ----
+    'Dubbele bestanden': 'Duplicate finder',
+    'Min. KB:': 'Min. KB:',
+    'Datum': 'Date',
+    'Inhoud': 'Content',
+    'Verborgen bestanden overslaan': 'Skip hidden files',
+    'Vergelijk op:': 'Match by:',
+    'Zoeken': 'Search',
+    'Alles behalve de eerste selecteren': 'Select all but the first',
+    'Selectie wissen': 'Clear selection',
+    'Geselecteerde naar prullenbak': 'Move selected to trash',
+    'Kies minstens één vergelijkingscriterium.': 'Choose at least one match criterion.',
+    'Bestanden verzamelen... %d (%s)': 'Collecting files... %d (%s)',
+    'Inhoud vergelijken: groep %d van %d': 'Comparing content: group %d of %d',
+    'Groep %d: %d x %s': 'Group %d: %d x %s',
+    '%d groepen met dubbele bestanden, %s te winnen': '%d groups of duplicate files, %s to gain',
+    'Vink eerst de bestanden aan die weg mogen.': 'First tick the files that can go.',
+    "In '%s' zijn ALLE exemplaren geselecteerd. Toch doorgaan?": "In '%s' ALL copies are selected. Continue anyway?",
+    'Dubbele bestanden: %d naar prullenbak': 'Duplicate files: %d moved to trash',
+
+    # ---- systeemherstel / system restore ----
+    'Systeemherstel': 'System restore',
+    'Momentopname maken': 'Create snapshot',
+    'Timeshift openen': 'Open Timeshift',
+    'Werkt via Timeshift. Je wordt om je wachtwoord gevraagd.': 'Works through Timeshift. You will be asked for your password.',
+    'Datum en tijd': 'Date and time',
+    'Timeshift is niet geïnstalleerd. Installeer het met: sudo apt install timeshift': 'Timeshift is not installed. Install it with: sudo apt install timeshift',
+    'Timeshift is niet geïnstalleerd.': 'Timeshift is not installed.',
+    '%d momentopnamen': '%d snapshots',
+    'Geen momentopnamen gevonden (is Timeshift al ingesteld?)': 'No snapshots found (has Timeshift been set up?)',
+    'Omschrijving van de momentopname:': 'Snapshot description:',
+    'Handmatige momentopname (Sucking Simone)': 'Manual snapshot (Sucking Simone)',
+    'Momentopname maken (dit kan even duren)...': 'Creating snapshot (this may take a while)...',
+    'Momentopname maken is mislukt:\n%s': 'Creating the snapshot failed:\n%s',
+    'De meest recente momentopname kan niet worden verwijderd (veiligheidsmaatregel).': 'The most recent snapshot cannot be deleted (safety measure).',
+    '%d momentopname(n) verwijderen?': 'Delete %d snapshot(s)?',
+    'Verwijderen is (deels) mislukt:\n%s': 'Deleting (partly) failed:\n%s',
+    'Geen toestemming gekregen.': 'Permission not granted.',
+    'Handmatig': 'Manual',
+    'Bij opstarten': 'At boot',
+    'Elk uur': 'Hourly',
+    'Dagelijks': 'Daily',
+    'Wekelijks': 'Weekly',
+    'Maandelijks': 'Monthly',
+    'Timeshift-momentopname %s: %s': 'Timeshift snapshot %s: %s',
+    'gemaakt': 'created',
+    'mislukt': 'failed',
+    'Timeshift-momentopnamen verwijderd: %s': 'Timeshift snapshots deleted: %s',
+
+    # ---- schijf wissen / drive wiper ----
+    'Overschrijf vrije ruimte zodat eerder verwijderde bestanden niet meer te herstellen zijn, of wis een complete schijf die niet in gebruik is.\nLet op: bij SSD\'s is "Vrije ruimte" minder zinvol; TRIM regelt dit meestal al. Hele schijf wissen is ONOMKEERBAAR.':
+        'Overwrite free space so previously deleted files can no longer be recovered, or wipe an entire drive that is not in use.\nNote: on SSDs, "Free space" is less useful; TRIM usually takes care of this already. Wiping an entire drive CANNOT be undone.',
+    'Alleen vrije ruimte (bestaande bestanden blijven intact)': 'Free space only (existing files stay intact)',
+    'Hele schijf (alleen schijven waarvan niets gekoppeld is)': 'Entire drive (only drives with nothing mounted)',
+    'Station:': 'Drive:',
+    'Aantal doorgangen:': 'Number of passes:',
+    'Wissen starten': 'Start wiping',
+    'Stations vernieuwen': 'Refresh drives',
+    '%s  (%s, %s) - %s vrij van %s': '%s  (%s, %s) - %s free of %s',
+    '  [IN GEBRUIK]': '  [IN USE]',
+    'Vrije ruimte op %s overschrijven (%d doorgang(en))?\nDit kan lang duren. Bestaande bestanden blijven intact.':
+        'Overwrite free space on %s (%d pass(es))?\nThis can take a long time. Existing files stay intact.',
+    'Vrije ruimte wissen: %s': 'Wiping free space: %s',
+    'Vrije ruimte wissen': 'Wipe free space',
+    'Deze schijf is in gebruik (er is iets van gekoppeld). Ontkoppel eerst alle partities.': 'This drive is in use (something on it is mounted). Unmount all partitions first.',
+    'ALLE GEGEVENS op %s (%s, %s) worden onherroepelijk vernietigd.\n\nTyp de schijfnaam (%s) ter bevestiging:':
+        'ALL DATA on %s (%s, %s) will be destroyed permanently.\n\nType the drive name (%s) to confirm:',
+    'onbekend model': 'unknown model',
+    'Geannuleerd.': 'Cancelled.',
+    'Hele schijf wissen: %s (%d doorgangen)': 'Wiping entire drive: %s (%d passes)',
+    'echo "Vrije ruimte op %s wordt overschreven (%d doorgang(en)). Dit kan lang duren..."': 'echo "Overwriting free space on %s (%d pass(es)). This can take a long time..."',
+    'echo; echo "Doorgang %d van %d (%s)"': 'echo; echo "Pass %d of %d (%s)"',
+    'nullen': 'zeros',
+    'willekeurig': 'random',
+    'echo "(De melding \'No space left on device\' is hier normaal: de schijf is dan vol geschreven.)"':
+        'echo "(The message \'No space left on device\' is normal here: the drive has been filled up.)"',
+    'echo; echo "Klaar."': 'echo; echo "Done."',
+    'echo "ALLE GEGEVENS OP %s WORDEN VERNIETIGD (%d doorgang(en))."': 'echo "ALL DATA ON %s WILL BE DESTROYED (%d pass(es))."',
+    'echo\nread -rp "Druk op Enter om dit venster te sluiten..." _\n': 'echo\nread -rp "Press Enter to close this window..." _\n',
+
+    # ---- opties / options ----
+    'Opties': 'Options',
+    'Tijdelijke bestanden alleen verwijderen als ze ouder zijn dan 24 uur (aanbevolen)': 'Only delete temporary files older than 24 hours (recommended)',
+    'Veilig verwijderen: bestanden eerst overschrijven met nullen (trager)': 'Secure deletion: overwrite files with zeros first (slower)',
+    'Timeshift-momentopname maken voordat restanten worden opgeruimd': 'Create a Timeshift snapshot before cleaning up leftovers',
+    'Geopende browsers/apps automatisch sluiten bij opschonen (zonder te vragen)': 'Automatically close open browsers/apps when cleaning (without asking)',
+    'Uitsluitingen (deze mappen/bestanden worden nooit opgeschoond):': 'Exclusions (these folders/files are never cleaned):',
+    'Pad': 'Path',
+    'Map toevoegen...': 'Add folder...',
+    'Bestand toevoegen...': 'Add file...',
+    'Logboek openen': 'Open log',
+    'Logboek geopend': 'Log opened',
+    'Back-upmap openen': 'Open backup folder',
+    '%s %s - geen account, geen licentie, geen telemetrie, geen advertenties.\nInstellingen: %s': '%s %s - no account, no license, no telemetry, no ads.\nSettings: %s',
+    'Start Sucking Simone als gewone gebruiker (zonder sudo). Voor systeemonderdelen wordt zelf om je wachtwoord gevraagd.':
+        'Start Sucking Simone as a normal user (without sudo). It will ask for your password itself for system items.',
+    'Start Sucking Simone als gewone gebruiker, dus niet met sudo.\nVoor systeemonderdelen vraagt het programma zelf om je wachtwoord.':
+        'Start Sucking Simone as a normal user, so not with sudo.\nThe program asks for your password itself for system items.',
+    'Start de grafische versie met: python3 suckingsimone.py': 'Start the graphical version with: python3 suckingsimone.py',
+}

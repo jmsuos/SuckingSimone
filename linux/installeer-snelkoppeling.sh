@@ -6,7 +6,7 @@ chmod +x "$DIR/start-sucking-simone.sh" "$DIR/suckingsimone.py" "$DIR/ss_core.py
 
 # Benodigde onderdelen (staan standaard op Linux Mint)
 if ! python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk" 2>/dev/null; then
-    echo "GTK voor Python ontbreekt. Installeren met: sudo apt install python3-gi gir1.2-gtk-3.0"
+    echo "GTK voor Python ontbreekt / GTK for Python is missing: sudo apt install python3-gi gir1.2-gtk-3.0"
     sudo apt-get install -y python3-gi gir1.2-gtk-3.0
 fi
 
@@ -16,7 +16,8 @@ cat > "$APPS/suckingsimone.desktop" <<DESK
 [Desktop Entry]
 Type=Application
 Name=Sucking Simone
-Comment=Zuigt al je rommel weg - opschonen zonder poespas
+Comment=Sucks away all your junk - a bloat-free system cleaner
+Comment[nl]=Zuigt al je rommel weg - opschonen zonder poespas
 Exec="$DIR/start-sucking-simone.sh"
 Icon=$DIR/SuckingSimone.png
 Terminal=false
@@ -33,4 +34,5 @@ if [ -d "$DESKTOP" ] && [ "$DESKTOP" != "$HOME" ]; then
     chmod +x "$DESKTOP/suckingsimone.desktop"
     gio set "$DESKTOP/suckingsimone.desktop" metadata::trusted true 2>/dev/null || true
 fi
-echo "Klaar! Je vindt Sucking Simone nu in het menu onder 'Systeemwerkset' / 'Hulpmiddelen' en op je bureaublad."
+echo "Klaar! Sucking Simone staat nu in het menu en op je bureaublad."
+echo "Done! Sucking Simone is now in your menu and on your desktop."
