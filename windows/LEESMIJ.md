@@ -11,7 +11,7 @@ Een open, bloatware-vrij alternatief voor CCleaner. Eén klein programma (`Sucki
 
 ## Starten
 
-1. Pak de map uit, bijvoorbeeld naar `C:\Tools\SuckingSimone`.
+1. Download `SuckingSimone.exe` bij [Releases](../../../releases), of pak de map uit, bijvoorbeeld naar `C:\Tools\SuckingSimone`.
 2. Dubbelklik op **SuckingSimone.exe** (of op `Start Sucking Simone.bat`) en klik bij de UAC-melding op *Ja*.
 
 Zie je de melding "Windows heeft uw pc beschermd" (SmartScreen)? Klik dan op *Meer informatie* → **Toch uitvoeren**. Die melding verschijnt bij elk programma zonder digitale handtekening.
