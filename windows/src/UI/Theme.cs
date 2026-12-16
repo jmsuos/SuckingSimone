@@ -1,7 +1,10 @@
 using System;
+using System.Collections;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace SuckingSimone.UI
@@ -42,6 +45,7 @@ namespace SuckingSimone.UI
                 View = View.Details, FullRowSelect = true, CheckBoxes = check, Dock = DockStyle.Fill, HideSelection = false,
             };
             for (int i = 0; i < columns.Length; i++) lv.Columns.Add(columns[i], widths[i]);
+            lv.ColumnClick += (s, e) => ListSorter.OnColumnClick(lv, e.Column);
             return lv;
         }
 
@@ -98,6 +102,109 @@ namespace SuckingSimone.UI
                 }
             }
             catch { return null; }
+        }
+    }
+
+    /// <summary>
+    /// Sorteert een ListView op de aangeklikte kolom. Herkent groottes ("1,2 GB"), datums ("dd-MM-yyyy [HH:mm]")
+    /// en getallen; de rest gaat op natuurlijke volgorde. Nog eens klikken draait de volgorde om.
+    /// </summary>
+    internal sealed class ListSorter : IComparer
+    {
+        public int Column { get; }
+        public bool Descending { get; }
+
+        private ListSorter(int column, bool descending) { Column = column; Descending = descending; }
+
+        public static void OnColumnClick(ListView lv, int column)
+        {
+            var old = lv.ListViewItemSorter as ListSorter;
+            bool desc = old != null && old.Column == column && !old.Descending;
+            lv.ListViewItemSorter = new ListSorter(column, desc);   // sorteert meteen, en ook bij later toevoegen
+            SetArrow(lv, column, desc);
+        }
+
+        public int Compare(object x, object y)
+        {
+            var a = (ListViewItem)x;
+            var b = (ListViewItem)y;
+            int r = CompareText(Cell(a, Column), Cell(b, Column));
+            if (r == 0 && Column != 0) r = CompareText(Cell(a, 0), Cell(b, 0));
+            return Descending ? -r : r;
+        }
+
+        private static string Cell(ListViewItem li, int col)
+            => col < li.SubItems.Count ? li.SubItems[col].Text ?? "" : "";
+
+        private static int CompareText(string a, string b)
+        {
+            bool ea = IsEmpty(a), eb = IsEmpty(b);
+            if (ea || eb) return ea == eb ? 0 : (ea ? 1 : -1);   // lege cellen achteraan
+            if (TryValue(a, out double va, out int ka) && TryValue(b, out double vb, out int kb) && ka == kb)
+                return va.CompareTo(vb);
+            return NativeMethods.StrCmpLogicalW(a, b);
+        }
+
+        private static bool IsEmpty(string s) => string.IsNullOrWhiteSpace(s) || s.Trim() == "-";
+
+        private static readonly Regex SizeRx = new Regex(@"^(\d[\d.,   ]*)\s*(B|KB|MB|GB|TB)$", RegexOptions.IgnoreCase);
+        private static readonly Regex DateRx = new Regex(@"^(\d{1,2})-(\d{1,2})-(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$");
+
+        /// <summary>Zet tekst om naar een vergelijkbare waarde; kind: 1 = grootte/getal, 2 = datum.</summary>
+        private static bool TryValue(string s, out double value, out int kind)
+        {
+            s = s.Trim().TrimEnd('%').Trim();
+            var c = CultureInfo.CurrentCulture;
+            kind = 1;
+
+            var m = SizeRx.Match(s);
+            if (m.Success && double.TryParse(m.Groups[1].Value, NumberStyles.Number, c, out value))
+            {
+                switch (m.Groups[2].Value.ToUpperInvariant())
+                {
+                    case "KB": value *= 1024d; break;
+                    case "MB": value *= 1024d * 1024; break;
+                    case "GB": value *= 1024d * 1024 * 1024; break;
+                    case "TB": value *= 1024d * 1024 * 1024 * 1024; break;
+                }
+                return true;
+            }
+
+            m = DateRx.Match(s);
+            if (m.Success)
+            {
+                kind = 2;
+                try
+                {
+                    int h = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 0;
+                    int min = m.Groups[5].Success ? int.Parse(m.Groups[5].Value) : 0;
+                    value = new DateTime(int.Parse(m.Groups[3].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[1].Value), h, min, 0).Ticks;
+                    return true;
+                }
+                catch (ArgumentOutOfRangeException) { }
+            }
+
+            // Alleen hele getallen, eventueel met correcte duizendtallen ("1.234"): zo blijven versies als "1.2.3" tekst
+            kind = 1;
+            value = 0;
+            string g = Regex.Escape(c.NumberFormat.NumberGroupSeparator);
+            if (!Regex.IsMatch(s, $@"^-?(\d+|\d{{1,3}}({g}\d{{3}})+)$")) return false;
+            return double.TryParse(s, NumberStyles.Number, c, out value);
+        }
+
+        private static void SetArrow(ListView lv, int column, bool desc)
+        {
+            if (!lv.IsHandleCreated) return;
+            IntPtr header = NativeMethods.SendMessage(lv.Handle, NativeMethods.LVM_GETHEADER, IntPtr.Zero, IntPtr.Zero);
+            if (header == IntPtr.Zero) return;
+            for (int i = 0; i < lv.Columns.Count; i++)
+            {
+                var item = new NativeMethods.HDITEM { mask = NativeMethods.HDI_FORMAT };
+                NativeMethods.SendMessage(header, NativeMethods.HDM_GETITEMW, (IntPtr)i, ref item);
+                item.fmt &= ~(NativeMethods.HDF_SORTUP | NativeMethods.HDF_SORTDOWN);
+                if (i == column) item.fmt |= desc ? NativeMethods.HDF_SORTDOWN : NativeMethods.HDF_SORTUP;
+                NativeMethods.SendMessage(header, NativeMethods.HDM_SETITEMW, (IntPtr)i, ref item);
+            }
         }
     }
 

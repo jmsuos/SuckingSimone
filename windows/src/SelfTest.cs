@@ -33,6 +33,33 @@ namespace SuckingSimone
                 Util.GetExeFromCommand("\"C:\\Program Files\\X\\x.exe\" /arg"),
                 Util.GetExeFromCommand("C:\\Windows\\system32\\rundll32.exe shell32.dll,Foo"),
                 Util.GetExeFromCommand("notepad.exe %1")));
+            Step("Kolomsortering", () =>
+            {
+                string Sorted(string[] vals, bool twice = false)
+                {
+                    using (var lv = UI.Theme.ListView(new[] { "A" }, new[] { 100 }))
+                    {
+                        var h = lv.Handle;
+                        foreach (var v in vals) lv.Items.Add(v);
+                        UI.ListSorter.OnColumnClick(lv, 0);
+                        if (twice) UI.ListSorter.OnColumnClick(lv, 0);
+                        return string.Join(", ", lv.Items.Cast<System.Windows.Forms.ListViewItem>().Select(i => i.Text));
+                    }
+                }
+                string Check(string[] vals, string expected, bool twice = false)
+                {
+                    string got = Sorted(vals, twice);
+                    if (got != expected) throw new Exception($"verwacht [{expected}], kreeg [{got}]");
+                    return got;
+                }
+                return string.Join(" | ",
+                    Check(new[] { Util.FormatSize(3.2e9), "-", Util.FormatSize(512), Util.FormatSize(5e6), Util.FormatSize(2048) },
+                          string.Join(", ", Util.FormatSize(512), Util.FormatSize(2048), Util.FormatSize(5e6), Util.FormatSize(3.2e9), "-")),
+                    Check(new[] { "01-02-2025", "31-12-2024", "15-06-2023 10:00" }, "15-06-2023 10:00, 31-12-2024, 01-02-2025"),
+                    Check(new[] { "1.10.0", "1.9.2", "1.2" }, "1.2, 1.9.2, 1.10.0"),
+                    Check(new[] { "9", (12345).ToString("N0"), "100" }, "9, 100, " + (12345).ToString("N0")),
+                    Check(new[] { "bestand10", "Bestand2", "appel" }, "bestand10, Bestand2, appel", twice: true));
+            });
             Step("FileExistsLoose", () => $"notepad.exe={Util.FileExistsLoose("notepad.exe")}, C:\\bestaat\\niet.exe={Util.FileExistsLoose(@"C:\bestaat\niet.exe")}");
 
             Step("Opschoon-onderdelen", () => Cleaner.Items.Count + " onderdelen in " + Cleaner.Items.Select(i => i.Cat).Distinct().Count() + " categorieen: " +
