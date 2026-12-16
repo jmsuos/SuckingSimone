@@ -9,7 +9,17 @@ De Linux-versie (Mint, Ubuntu) van Sucking Simone, met dezelfde indeling als de 
 - Niets extra's nodig: Python 3 en GTK staan standaard op Linux Mint
 - Twee leesbare bestanden: `suckingsimone.py` (het venster) en `ss_core.py` (de logica)
 
-## Installeren en starten
+## Installeren met het .deb-pakket (makkelijkst)
+
+Download `suckingsimone_<versie>_all.deb` bij [Releases](../../../releases) en installeer het met:
+
+```bash
+sudo apt install ./suckingsimone_1.0_all.deb
+```
+
+Sucking Simone staat daarna in het menu. Verwijderen gaat met `sudo apt remove suckingsimone`. Zelf een pakket bouwen kan met `python3 bouw-deb.py 1.0`; het resultaat komt in de map `dist/`.
+
+## Installeren vanuit de map
 
 1. Pak de map uit naar een vaste plek, bijvoorbeeld `~/Programma's/SuckingSimone`.
 2. Open een terminal in die map en voer eenmalig uit:
