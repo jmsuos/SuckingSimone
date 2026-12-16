@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sucking Simone - een open, bloatware-vrij alternatief voor CCleaner.
+    Doel: .NET Framework 4.8, dat standaard op elk Windows 10/11-systeem staat.
+    Bouwen:  dotnet build -c Release   (het resultaat wordt naar SuckingSimone.exe in deze map gekopieerd)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>SuckingSimone</RootNamespace>
+    <AssemblyName>SuckingSimone</AssemblyName>
+    <ApplicationIcon>SuckingSimone.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>1.0.0</Version>
+    <Product>Sucking Simone</Product>
+    <Description>Een open, bloatware-vrij alternatief voor CCleaner</Description>
+    <Copyright>Vrij te gebruiken</Copyright>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- Release vraagt om beheerdersrechten; Debug draait zonder, zodat je kunt testen zonder UAC-melding. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <ApplicationManifest>app.debug.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="SuckingSimone.png" LogicalName="SuckingSimone.png" />
+    <EmbeddedResource Include="SuckingSimone.ico" LogicalName="SuckingSimone.ico" />
+  </ItemGroup>
+
+  <!-- Na een Release-build staat SuckingSimone.exe direct naast deze map-bestanden. -->
+  <Target Name="CopyExeToRoot" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)" />
+  </Target>
+
+</Project>

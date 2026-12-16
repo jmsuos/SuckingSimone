@@ -1,20 +1,20 @@
-﻿# Sucking Simone
+# Sucking Simone
 
 ![Sucking Simone](SuckingSimone.png)
 
-Een open, bloatware-vrij alternatief voor CCleaner. Eén PowerShell-script met een grafische interface.
+Een open, bloatware-vrij alternatief voor CCleaner. Eén klein programma (`SuckingSimone.exe`, ongeveer 1 MB), geschreven in C# met WinForms.
 
 - Geen account, licentie, "Pro"-upsell of advertenties
 - Geen telemetrie, achtergronddienst, tray-icoon of automatische updater
-- Niets te installeren: Windows 10/11 heeft alles al aan boord
-- Alles staat leesbaar in `SuckingSimone.ps1`; het logo en icoon staan ernaast (`SuckingSimone.png` / `.ico`)
+- Niets te installeren: het draait op .NET Framework 4.8, dat standaard in Windows 10/11 zit
+- De volledige broncode staat leesbaar in `src\`; logo en icoon zitten in de exe ingebouwd
 
 ## Starten
 
 1. Pak de map uit, bijvoorbeeld naar `C:\Tools\SuckingSimone`.
-2. Dubbelklik op **Start Sucking Simone.bat** en klik bij de UAC-melding op *Ja*.
+2. Dubbelklik op **SuckingSimone.exe** (of op `Start Sucking Simone.bat`) en klik bij de UAC-melding op *Ja*.
 
-Krijg je een melding over "Mark of the Web" of een geblokkeerd script? Klik dan met rechts op `SuckingSimone.ps1` → *Eigenschappen* → vink **Blokkering opheffen** aan.
+Zie je de melding "Windows heeft uw pc beschermd" (SmartScreen)? Klik dan op *Meer informatie* → **Toch uitvoeren**. Die melding verschijnt bij elk programma zonder digitale handtekening.
 
 ## Taal / Language
 
@@ -39,14 +39,37 @@ Sucking Simone is er in het **Nederlands** en het **Engels**. Standaard volgt he
 | **Extra → Dubbele bestanden** | Zoekt dubbele bestanden op naam, grootte, datum en/of inhoud (SHA-256). Verwijderen gaat via de prullenbak. |
 | **Extra → Systeemherstel** | Herstelpunten bekijken, maken en verwijderen. Het nieuwste herstelpunt blijft altijd beschermd. |
 | **Extra → Schijf wissen** | Vrije ruimte veilig overschrijven (`cipher /w`) of een complete niet-systeemschijf wissen met 1 tot 7 doorgangen. |
-| **Opties** | Leeftijdsfilter voor temp-bestanden, veilig verwijderen (overschrijven), herstelpunt vóór registeropschoning, apps automatisch sluiten, uitsluitingen, logboek. |
+| **Opties** | Taal, leeftijdsfilter voor temp-bestanden, veilig verwijderen (overschrijven), herstelpunt vóór registeropschoning, apps automatisch sluiten, uitsluitingen, logboek. |
 
 Instellingen, het logboek en register-back-ups staan in `%APPDATA%\SuckingSimone`.
+
+## Zelf bouwen
+
+Nodig: de [.NET SDK](https://dotnet.microsoft.com/download) (8 of nieuwer). Voer in deze map uit:
+
+```
+dotnet build -c Release
+```
+
+Daarna staat een nieuwe `SuckingSimone.exe` in deze map. Een Debug-build (`dotnet build`) draait zonder beheerdersrechten en kent twee testopties die niets wijzigen. Met de omgevingsvariabele `SS_LANG=en` of `SS_LANG=nl` test je een andere taal zonder je instellingen aan te passen.
+
+- `SuckingSimone.exe --selftest uitvoer.txt` roept alle lees-functies aan en schrijft de uitkomst weg
+- `SuckingSimone.exe --tour <map>` opent elk tabblad en bewaart er een schermafbeelding van
+
+| Bestand | Inhoud |
+|---|---|
+| `src\Core\Cleaner.cs` | Alle opschoon-onderdelen en de opschoon-engine |
+| `src\Core\RegistryScanner.cs` | Registercontroles, reparatie en back-up |
+| `src\Core\StartupManager.cs` | Opstartitems (register, opstartmappen, Taakplanner) |
+| `src\Core\SystemTools.cs` | Programma's, winget, systeemherstel, stuurprogramma's |
+| `src\Core\ContextMenu.cs`, `BrowserExtensions.cs` | Contextmenu en browser-extensies |
+| `src\Core\Lang.cs` | Engelse vertalingen (de Nederlandse tekst is de sleutel) |
+| `src\UI\MainForm.*.cs` | Het venster, één bestand per tabblad |
 
 ## Bewust weggelaten
 
 - Account, licentie, upgrade-schermen, nieuws, aanbiedingen, "Smart Cleaning"-meldingen en de achtergrondmonitor
-- **Cookies bewaren (whitelist)** en **Firefox-geschiedenis**: daarvoor moet het script SQLite-databases bewerken, en dat kan Windows niet zonder extra software. In Firefox staat de geschiedenis in hetzelfde bestand als je bladwijzers, dus die blijft onaangeroerd.
+- **Cookies bewaren (whitelist)** en **Firefox-geschiedenis**: daarvoor moet het programma SQLite-databases bewerken, en dat kan Windows niet zonder extra software. In Firefox staat de geschiedenis in hetzelfde bestand als je bladwijzers, dus die blijft onaangeroerd.
 - **Performance Optimizer** ("apps in slaapstand zetten"): dat is in CCleaner een Pro-functie. Hier doe je hetzelfde via *Opstarten*.
 
 ## Goed om te weten

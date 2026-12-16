@@ -4,3 +4,7 @@
 *.py  text eol=lf
 *.png binary
 *.ico binary
+*.cs     text eol=crlf
+*.csproj text eol=crlf
+*.manifest text eol=crlf
+*.exe binary
