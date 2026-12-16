@@ -9,11 +9,11 @@ Een open, bloatware-vrij alternatief voor CCleaner, voor Windows en Linux. Besch
 - Geen account, licentie, upgrade-schermen, reclame of telemetrie
 - Geen achtergronddienst, geen tray-icoon en geen automatische updater
 - Niets te installeren: alles wat nodig is, zit al in Windows en Linux Mint
-- Leesbare scripts, dus je kunt zelf nagaan wat het programma doet
+- Leesbare broncode, dus je kunt zelf nagaan wat het programma doet
 
 | Map | Platform | Techniek | Starten |
 |---|---|---|---|
-| [`windows/`](windows/) | Windows 10/11 | PowerShell + WinForms | Dubbelklik op `Start Sucking Simone.bat` |
+| [`windows/`](windows/) | Windows 10/11 | C# + WinForms (.NET Framework 4.8) | Dubbelklik op `SuckingSimone.exe` |
 | [`linux/`](linux/) | Linux Mint / Ubuntu | Python 3 + GTK3 | Eenmalig `bash installeer-snelkoppeling.sh`, daarna starten vanuit het menu |
 
 Beide versies hebben dezelfde indeling:
