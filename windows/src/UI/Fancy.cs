@@ -228,28 +228,27 @@ namespace SuckingSimone.UI
             using (var fTag = new Font("Segoe UI Semilight", 13f))
             using (var shadow = new SolidBrush(Color.FromArgb(60, 60, 0, 30)))
             using (var white = new SolidBrush(Color.White))
-            using (var soft = new SolidBrush(Color.FromArgb(235, Color.White)))
             {
                 g.DrawString(Title, fTitle, shadow, x + 2, 26 + 3);
                 g.DrawString(Title, fTitle, white, x, 26);
-                g.DrawString(Tagline, fTag, soft, x + 4, 84);
+                // Kleinere tekst via GDI (ClearType): GDI+ maakt die op dit verloop korrelig
+                TextRenderer.DrawText(g, Tagline, fTag, new Point(x + 4, 84), Color.White, CrispText);
             }
 
             // Systeeminfo als pilletjes
-            float cx = x + 4, cy = 122;
+            int cx = x + 4, cy = 122;
             using (var fChip = new Font("Segoe UI", 9f))
             using (var fill = new SolidBrush(Color.FromArgb(40, Color.White)))
             using (var edge = new Pen(Color.FromArgb(70, Color.White)))
-            using (var txt = new SolidBrush(Color.White))
             {
                 foreach (var c in Chips)
                 {
                     if (string.IsNullOrEmpty(c)) continue;
-                    var sz = g.MeasureString(c, fChip);
-                    var r = new RectangleF(cx, cy, sz.Width + 18, 24);
+                    var sz = TextRenderer.MeasureText(g, c, fChip, Size.Empty, CrispText);
+                    var r = new Rectangle(cx, cy, sz.Width + 20, 24);
                     if (r.Right > Width - 20) break;
                     using (var p = Draw.Round(r, 12)) { g.FillPath(fill, p); g.DrawPath(edge, p); }
-                    g.DrawString(c, fChip, txt, r.X + 9, r.Y + (r.Height - sz.Height) / 2 + 1);
+                    TextRenderer.DrawText(g, c, fChip, r, Color.White, CrispText | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     cx = r.Right + 8;
                 }
             }
@@ -257,10 +256,11 @@ namespace SuckingSimone.UI
             if (!string.IsNullOrEmpty(Status))
             {
                 using (var f = new Font("Segoe UI", 9f))
-                using (var b = new SolidBrush(Color.FromArgb(225, Color.White)))
-                    g.DrawString(Status, f, b, x + 4, 216);
+                    TextRenderer.DrawText(g, Status, f, new Point(x + 4, 216), Color.White, CrispText);
             }
         }
+
+        private const TextFormatFlags CrispText = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
     }
 
     /// <summary>Afgeronde knop. Primary: wit met roze tekst; anders een doorzichtige knop met witte rand.</summary>
