@@ -133,7 +133,7 @@ Version: %s
 Section: utils
 Priority: optional
 Architecture: all
-Depends: python3 (>= 3.8), python3-gi, gir1.2-gtk-3.0, pkexec | policykit-1
+Depends: python3 (>= 3.8), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, pkexec | policykit-1
 Suggests: timeshift, flatpak, fwupd
 Installed-Size: %d
 Maintainer: %s

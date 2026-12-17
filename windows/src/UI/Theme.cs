@@ -14,7 +14,6 @@ namespace SuckingSimone.UI
     {
         public static readonly Font FontUI = new Font("Segoe UI", 9f);
         public static readonly Font FontMid = new Font("Segoe UI", 11f);
-        public static readonly Font FontTitle = new Font("Segoe Script", 26f, FontStyle.Bold);
 
         // Kleuren uit het logo
         public static readonly Color Pink = Color.FromArgb(227, 22, 111);
