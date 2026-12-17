@@ -23,7 +23,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '1.0'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '1.1'
 MTIME = int(time.time())
 APP_FILES = ['suckingsimone.py', 'ss_core.py', 'ss_i18n.py', 'SuckingSimone.png']
 EXECUTABLE = {'suckingsimone.py', 'ss_core.py'}
