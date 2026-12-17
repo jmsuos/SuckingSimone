@@ -366,7 +366,6 @@ namespace SuckingSimone
             ["Opstartitems ophalen..."] = "Loading startup items...",
             ["{0} opstartitems"] = "{0} startup items",
             ["{0} herstelpunten"] = "{0} restore points",
-            ["Back-up terugzetten..."] = "Restoring backup...",
             ["Back-up teruggezet"] = "Backup restored",
             ["Terugzetten mislukt"] = "Restore failed",
             ["Stuurprogramma's exporteren (zie het aparte venster)..."] = "Exporting drivers (see the separate window)...",
