@@ -31,7 +31,7 @@ import ss_i18n  # noqa: E402
 from ss_i18n import T  # noqa: E402
 
 APP = 'Sucking Simone'
-VERSION = '1.0'
+VERSION = '1.1'
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(HERE, 'SuckingSimone.png')
 SETTINGS = os.path.join(core.config_dir(), 'instellingen.json')

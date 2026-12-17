@@ -14,10 +14,10 @@ De Linux-versie (Mint, Ubuntu) van Sucking Simone, met dezelfde indeling als de 
 Download `suckingsimone_<versie>_all.deb` bij [Releases](../../../releases) en installeer het met:
 
 ```bash
-sudo apt install ./suckingsimone_1.0_all.deb
+sudo apt install ./suckingsimone_1.1_all.deb
 ```
 
-Sucking Simone staat daarna in het menu. Verwijderen gaat met `sudo apt remove suckingsimone`. Zelf een pakket bouwen kan met `python3 bouw-deb.py 1.0`; het resultaat komt in de map `dist/`.
+Sucking Simone staat daarna in het menu. Verwijderen gaat met `sudo apt remove suckingsimone`. Zelf een pakket bouwen kan met `python3 bouw-deb.py 1.1`; het resultaat komt in de map `dist/`.
 
 ## Installeren vanuit de map
 
