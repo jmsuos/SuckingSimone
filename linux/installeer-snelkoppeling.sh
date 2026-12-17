@@ -5,9 +5,9 @@ DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 chmod +x "$DIR/start-sucking-simone.sh" "$DIR/suckingsimone.py" "$DIR/ss_core.py"
 
 # Benodigde onderdelen (staan standaard op Linux Mint)
-if ! python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk" 2>/dev/null; then
-    echo "GTK voor Python ontbreekt / GTK for Python is missing: sudo apt install python3-gi gir1.2-gtk-3.0"
-    sudo apt-get install -y python3-gi gir1.2-gtk-3.0
+if ! python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk; import cairo" 2>/dev/null; then
+    echo "GTK voor Python ontbreekt / GTK for Python is missing: sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0"
+    sudo apt-get install -y python3-gi python3-gi-cairo gir1.2-gtk-3.0
 fi
 
 APPS="$HOME/.local/share/applications"

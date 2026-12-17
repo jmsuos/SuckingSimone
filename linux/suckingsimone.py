@@ -23,6 +23,7 @@ gi.require_version('Gdk', '3.0')
 gi.require_version('GdkPixbuf', '2.0')
 gi.require_version('Pango', '1.0')
 from gi.repository import Gdk, GdkPixbuf, GLib, GObject, Gtk, Pango  # noqa: E402
+import cairo  # noqa: E402  (python3-gi-cairo)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ss_core as core  # noqa: E402
@@ -51,11 +52,50 @@ button.ss:hover { background-color: #9C0F4F; }
 button.ss:disabled { background-color: #F3A9C9; }
 .ss-status { background-color: #E3166F; padding: 4px 8px; }
 .ss-status label { color: #ffffff; }
-.ss-title { font-family: "Z003", "URW Chancery L", "Purisa", "Comic Sans MS", cursive; font-size: 34px;
-            font-weight: bold; color: #9C0F4F; }
-.ss-sub { color: #E3166F; font-size: 15px; }
-.ss-health { font-size: 14px; }
-.ss-hint { color: #7a5a6a; }
+.ss-hint { color: #806272; }
+.ss-page label.ss-hero-title { font-family: "Ubuntu", "Noto Sans", "DejaVu Sans", sans-serif; font-size: 40px; font-weight: 800;
+            color: #ffffff; text-shadow: 0 3px 4px rgba(60, 0, 30, 0.30); }
+.ss-page label.ss-hero-tag { color: rgba(255, 255, 255, 0.93); font-size: 17px; font-weight: 300; }
+.ss-page label.ss-hero-status { color: rgba(255, 255, 255, 0.88); font-size: 12px; }
+.ss-page label.ss-chip { color: #ffffff; font-size: 12px; background-color: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.30); border-radius: 12px; padding: 3px 10px; }
+button.ss-pill, button.ss-ghost { background-image: none; border-radius: 23px; text-shadow: none; padding: 9px 22px;
+            transition: all 150ms ease-out; }
+button.ss-pill { background-color: #ffffff; border: none; box-shadow: 0 3px 8px rgba(70, 0, 35, 0.28); }
+button.ss-pill:hover { background-color: #FFF4F9; box-shadow: 0 5px 14px rgba(70, 0, 35, 0.36); }
+.ss-page button.ss-pill label, button.ss-pill image { color: #E3166F; font-size: 15px; font-weight: 600; }
+button.ss-ghost { background-color: rgba(255, 255, 255, 0.10); border: 1.5px solid rgba(255, 255, 255, 0.80); box-shadow: none; }
+button.ss-ghost:hover { background-color: rgba(255, 255, 255, 0.24); }
+.ss-page button.ss-ghost label, button.ss-ghost image { color: #ffffff; font-size: 15px; font-weight: 600; }
+button.ss-pill:disabled, button.ss-ghost:disabled { opacity: 0.45; box-shadow: none; }
+button.ss-pill box, button.ss-ghost box { border-spacing: 8px; }
+.ss-page label.ss-section { color: #9C0F4F; font-size: 19px; font-weight: 600; }
+flowbox flowboxchild, flowbox flowboxchild:hover, flowbox flowboxchild:focus { padding: 0; background: none; border: none; outline: none; }
+button.ss-card { background-image: none; background-color: #ffffff; border: 1.5px solid transparent; border-radius: 16px;
+            padding: 14px 16px; margin: 8px; box-shadow: 0 3px 10px rgba(156, 15, 79, 0.14); text-shadow: none;
+            transition: box-shadow 150ms ease-out, border-color 150ms ease-out; }
+button.ss-card:hover { background-color: #ffffff; border-color: rgba(227, 22, 111, 0.35); box-shadow: 0 6px 18px rgba(156, 15, 79, 0.24); }
+button.ss-card:active { box-shadow: 0 2px 6px rgba(156, 15, 79, 0.18); }
+.ss-page .ss-card label.ss-card-title { color: #806272; font-size: 12.5px; }
+.ss-page .ss-card label.ss-card-value { color: #341426; font-size: 25px; font-weight: 600; }
+.ss-page .ss-card label.ss-val-warn { color: #B8641A; }
+.ss-page .ss-card label.ss-card-detail { color: #806272; font-size: 11.5px; }
+.ss-page .ss-card label.ss-dot { font-size: 11px; }
+.ss-page .ss-card label.ss-dot-good { color: #1C9E70; text-shadow: 0 0 4px rgba(28, 158, 112, 0.5); }
+.ss-page .ss-card label.ss-dot-warn { color: #E87814; text-shadow: 0 0 4px rgba(232, 120, 20, 0.5); }
+.ss-card box.ss-icon { border-radius: 21px; min-width: 42px; min-height: 42px; }
+.ss-icon.ss-acc-pink { background-color: #FCE1ED; }
+.ss-icon.ss-acc-pink image { color: #E3166F; }
+.ss-icon.ss-acc-grape { background-color: #EEE6FD; }
+.ss-icon.ss-acc-grape image { color: #7C3AED; }
+.ss-icon.ss-acc-sky { background-color: #DCEEFB; }
+.ss-icon.ss-acc-sky image { color: #0E8CDC; }
+.ss-icon.ss-acc-green { background-color: #DDF3EB; }
+.ss-icon.ss-acc-green image { color: #1C9E70; }
+.ss-card progressbar trough { min-height: 7px; border-radius: 4px; background-color: #FCE3EE; border: none; }
+.ss-card progressbar progress { min-height: 7px; border-radius: 4px; border: none;
+            background-image: linear-gradient(to right, #F0609C, #E3166F); }
+.ss-card progressbar.ss-bar-warn progress { background-image: linear-gradient(to right, #F4A65E, #E87814); }
 progressbar trough { background-color: #F8C8DE; min-height: 10px; border: none; }
 progressbar progress { background-color: #ffffff; min-height: 10px; border: none; }
 treeview.view:selected { background-color: #E3166F; color: #ffffff; }
@@ -195,6 +235,89 @@ class LV:
 # =====================================================================
 #  Hoofdvenster
 # =====================================================================
+def cairo_linear(x0, y0, x1, y1):
+    return cairo.LinearGradient(x0, y0, x1, y1)
+
+
+def cairo_radial(cx0, cy0, r0, cx1, cy1, r1):
+    return cairo.RadialGradient(cx0, cy0, r0, cx1, cy1, r1)
+
+
+class HomeCard:
+    """Witte kaart op het overzicht: icoon in een getinte cirkel, titel, grote waarde, toelichting en eventueel een balk."""
+
+    def __init__(self, icon, title, accent, on_click=None):
+        self.widget = Gtk.Button()
+        self.widget.get_style_context().add_class('ss-card')
+        self.widget.set_size_request(250, -1)
+        self.widget.set_can_focus(on_click is not None)
+        if on_click:
+            self.widget.connect('clicked', lambda *_: on_click())
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.widget.add(box)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        box.pack_start(row, False, False, 0)
+
+        ic = Gtk.Box()
+        ic.set_size_request(42, 42)
+        ic.set_valign(Gtk.Align.START)
+        for c in ('ss-icon', 'ss-acc-' + accent):
+            ic.get_style_context().add_class(c)
+        img = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR)
+        img.set_pixel_size(20)
+        img.set_halign(Gtk.Align.CENTER)  # geen hexpand/vexpand: dat zou de hele kaart (en de rij) laten uitrekken
+        img.set_valign(Gtk.Align.CENTER)
+        ic.pack_start(img, True, True, 0)
+        row.pack_start(ic, False, False, 0)
+
+        tv = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.lbl_title = self._label(title, 'ss-card-title')
+        self.lbl_value = self._label('—', 'ss-card-value')
+        tv.pack_start(self.lbl_title, False, False, 0)
+        tv.pack_start(self.lbl_value, False, False, 0)
+        row.pack_start(tv, True, True, 0)
+
+        self.lbl_dot = self._label('', 'ss-dot')
+        self.lbl_dot.set_valign(Gtk.Align.START)
+        row.pack_end(self.lbl_dot, False, False, 0)
+
+        self.lbl_detail = self._label('', 'ss-card-detail')
+        self.lbl_detail.set_margin_top(6)
+        box.pack_start(self.lbl_detail, False, False, 0)
+
+        self.bar = Gtk.ProgressBar()
+        self.bar.get_style_context().add_class('ss-acc-' + accent)
+        self.bar.set_no_show_all(True)
+        self.bar.set_margin_top(2)
+        box.pack_start(self.bar, False, False, 0)
+
+    @staticmethod
+    def _label(text, css):
+        l = Gtk.Label(label=text, xalign=0)
+        l.set_ellipsize(Pango.EllipsizeMode.END)
+        l.get_style_context().add_class(css)
+        return l
+
+    def set_info(self, value, detail, state=None, progress=None):
+        """state: None, 'good' of 'warn'; progress: 0..1 of None voor geen balk."""
+        self.lbl_value.set_text(value)
+        self.lbl_detail.set_text(detail)
+        self.widget.set_tooltip_text(detail)
+        for w, prefix in ((self.lbl_value, 'ss-val-'), (self.lbl_dot, 'ss-dot-'), (self.bar, 'ss-bar-')):
+            sc = w.get_style_context()
+            for s in ('good', 'warn'):
+                sc.remove_class(prefix + s)
+            if state:
+                sc.add_class(prefix + state)
+        self.lbl_dot.set_text('●' if state else '')
+        if progress is None:
+            self.bar.hide()
+        else:
+            self.bar.set_fraction(min(1.0, max(0.0, progress)))
+            self.bar.show()
+
+
 class App:
     def __init__(self):
         self.busy = False
@@ -207,7 +330,10 @@ class App:
         self.loaded = set()
 
         prov = Gtk.CssProvider()
-        prov.load_from_data(CSS)
+        try:
+            prov.load_from_data(CSS)
+        except GLib.Error as e:  # een onbekende CSS-eigenschap in een oudere GTK mag het starten niet tegenhouden
+            print('CSS:', e, file=sys.stderr)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
         self.win = Gtk.Window(title=T('%s %s - zuigt je pc schoon') % (APP, VERSION))
@@ -432,63 +558,254 @@ class App:
     # =================================================================
     #  Tab: Overzicht
     # =================================================================
+    HERO_H = 282
+    HERO_WAVE = 34
+    HERO_LOGO = 224
+    STARS = ((0.62, 0.16), (0.78, 0.30), (0.93, 0.12), (0.86, 0.58), (0.70, 0.66), (0.97, 0.42), (0.55, 0.05), (0.75, 0.06))
+
     def build_home(self):
-        pg = self.page(self.nb, T('Overzicht'))
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=30)
-        row.set_border_width(20)
-        pg.pack_start(row, True, True, 0)
+        pg = self.page(self.nb, T('Overzicht'), 0)
+        pg.set_border_width(0)
+        self.hero_phase = 0.0
+
+        # --- kop: getekende achtergrond met widgets erbovenop ---
+        ov = Gtk.Overlay()
+        self.hero = Gtk.DrawingArea()
+        self.hero.set_size_request(-1, self.HERO_H)
+        self.hero.connect('draw', self.draw_hero)
+        ov.add(self.hero)
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=28)
+        top.set_margin_start(28)
+        top.set_margin_top(14)
+        top.set_valign(Gtk.Align.START)
+        top.set_halign(Gtk.Align.START)
+        ov.add_overlay(top)
         if os.path.exists(LOGO):
             try:
-                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(LOGO, 440, 440, True)
-                img = Gtk.Image.new_from_pixbuf(pix)
-                img.set_valign(Gtk.Align.CENTER)
-                row.pack_start(img, False, False, 0)
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(LOGO, self.HERO_LOGO, self.HERO_LOGO, True)
+                logo = Gtk.Image.new_from_pixbuf(pix)
+                logo.set_size_request(self.HERO_LOGO, self.HERO_LOGO)
+                top.pack_start(logo, False, False, 0)
             except GLib.Error:
                 pass
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        right.set_valign(Gtk.Align.CENTER)
-        row.pack_start(right, True, True, 0)
-        right.pack_start(self.lbl(APP, 'ss-title'), False, False, 0)
-        right.pack_start(self.lbl(T('Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.'), 'ss-sub'), False, False, 0)
-        right.pack_start(self.lbl(core.system_info()), False, False, 6)
-        bb = self.bar()
-        self.btn_health = self.btn(T('Snelle controle uitvoeren'), self.health_check, 220)
-        self.btn_home_clean = self.btn(T('Rommel opschonen'), self.home_clean, 170)
+        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        txt.set_margin_top(8)
+        top.pack_start(txt, False, False, 0)
+        txt.pack_start(self.lbl(APP, 'ss-hero-title'), False, False, 0)
+        txt.pack_start(self.lbl(T('Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.'), 'ss-hero-tag'), False, False, 0)
+        chips = self.bar()
+        chips.set_margin_top(12)
+        for c in core.system_info().split('\n'):
+            if c.strip():
+                chips.pack_start(self.lbl(c.strip(), 'ss-chip'), False, False, 0)
+        txt.pack_start(chips, False, False, 0)
+        bb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        bb.set_margin_top(16)
+        self.btn_health = self.pill(T('Snelle controle uitvoeren'), 'system-search-symbolic', 'ss-pill', self.health_check)
+        self.btn_home_clean = self.pill(T('Rommel opschonen'), 'user-trash-symbolic', 'ss-ghost', self.home_clean)
         self.btn_home_clean.set_sensitive(False)
         self.pack(bb, [self.btn_health, self.btn_home_clean])
-        right.pack_start(bb, False, False, 8)
-        self.lbl_health = self.lbl(T('Klik op "Snelle controle uitvoeren" voor een overzicht van rommel, opstartprogramma\'s, updates en schijfruimte.'), 'ss-health', wrap=True)
-        right.pack_start(self.lbl_health, False, False, 0)
+        txt.pack_start(bb, False, False, 0)
+        self.lbl_hero_status = self.lbl(T('Nog niet gecontroleerd'), 'ss-hero-status')
+        self.lbl_hero_status.set_margin_top(12)
+        txt.pack_start(self.lbl_hero_status, False, False, 0)
+        pg.pack_start(ov, False, False, 0)
+        GLib.timeout_add(60, self.hero_tick)
+
+        # --- kaarten ---
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        body.get_style_context().add_class('ss-page')
+        body.set_margin_start(22)
+        body.set_margin_end(22)
+        body.set_margin_bottom(16)
+        sw.add(body)
+        pg.pack_start(sw, True, True, 0)
+
+        body.pack_start(self.section(T('Gezondheid van je pc')), False, False, 0)
+        hint = self.lbl(T('Klik op "Snelle controle uitvoeren" voor een overzicht van rommel, opstartprogramma\'s, updates en schijfruimte.'), 'ss-hint', wrap=True)
+        hint.set_margin_start(10)
+        hint.set_margin_bottom(4)
+        body.pack_start(hint, False, False, 0)
+        flow = self.card_flow()
+        self.card_junk = self.card('user-trash-symbolic', T('Rommel'), 'pink', lambda: self.nb.set_current_page(1))
+        self.card_startup = self.card('system-run-symbolic', T("Opstartprogramma's"), 'grape', lambda: self.open_extra(T('Opstarten')))
+        self.card_updates = self.card('software-update-available-symbolic', T('Software-updates'), 'sky',
+                                      lambda: self.open_extra(T('Software-updates')))
+        self.card_restore = self.card('document-open-recent-symbolic', T('Systeemherstel (Timeshift)'), 'green',
+                                      lambda: self.open_extra(T('Systeemherstel')))
+        for c in (self.card_junk, self.card_startup, self.card_updates, self.card_restore):
+            c.set_info('—', T('Nog niet gecontroleerd'))
+            flow.add(c.widget)
+        body.pack_start(flow, False, False, 0)
+
+        body.pack_start(self.section(T('Opslag')), False, False, 0)
+        self.drive_flow = self.card_flow()
+        body.pack_start(self.drive_flow, False, False, 0)
+        self.fill_home_drives()
+
+    def pill(self, text, icon, css, cb):
+        b = Gtk.Button(label=text)
+        b.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON))
+        b.set_always_show_image(True)
+        b.get_style_context().add_class(css)
+        b.connect('clicked', lambda *_: cb())
+        return b
+
+    def section(self, text):
+        l = self.lbl(text, 'ss-section')
+        l.set_margin_start(8)
+        l.set_margin_top(6)
+        l.set_margin_bottom(2)
+        return l
+
+    def card_flow(self):
+        f = Gtk.FlowBox()
+        f.set_selection_mode(Gtk.SelectionMode.NONE)
+        f.set_homogeneous(True)
+        f.set_min_children_per_line(1)
+        f.set_max_children_per_line(4)
+        f.set_valign(Gtk.Align.START)
+        return f
+
+    def card(self, icon, title, accent, on_click=None):
+        return HomeCard(icon, title, accent, (lambda: (not self.busy) and on_click()) if on_click else None)
+
+    def open_extra(self, name):
+        for i in range(self.nb.get_n_pages()):
+            if self.nb.get_tab_label_text(self.nb.get_nth_page(i)) == T('Extra'):
+                self.nb.set_current_page(i)
+        for i in range(self.nb_extra.get_n_pages()):
+            if self.nb_extra.get_tab_label_text(self.nb_extra.get_nth_page(i)) == name:
+                self.nb_extra.set_current_page(i)
+
+    def home_mounts(self):
+        """De koppelpunten die er voor de gebruiker toe doen: / en de schijf met de thuismap."""
+        res, seen, h = [], set(), core.home()
+        for m in core.list_mounts():
+            if m['mount'] == '/' or m['mount'] == h or h.startswith(m['mount'] + '/'):
+                if m['mount'] not in seen:
+                    seen.add(m['mount'])
+                    res.append(m)
+        return res
+
+    def fill_home_drives(self):
+        for ch in self.drive_flow.get_children():
+            ch.destroy()
+        for m in self.home_mounts():
+            total = m['total'] or 1
+            pct = int(round(100.0 * m['free'] / total))
+            low = pct < 10
+            c = self.card('drive-harddisk-symbolic', T('Station %s') % m['mount'], 'pink', lambda: self.open_extra(T('Schijfanalyse')))
+            detail = (T('Weinig ruimte! Vrij van %s (%d%%)') if low else T('vrij van %s (%d%%)')) % (core.fmt_size(m['total']), pct)
+            c.set_info(core.fmt_size(m['free']), detail, 'warn' if low else 'good', 1.0 - m['free'] / float(total))
+            self.drive_flow.add(c.widget)
+        self.drive_flow.show_all()
+
+    # ---- getekende kop ----
+    def hero_tick(self):
+        if self.nb.get_current_page() == 0 and self.hero.get_mapped():
+            self.hero_phase += 0.09
+            w, h = self.hero.get_allocated_width(), self.HERO_H - self.HERO_WAVE - 20
+            for i, (sx, sy) in enumerate(self.STARS):
+                s = int((5 + (i % 3) * 3.5) * 1.4) + 3
+                self.hero.queue_draw_area(int(sx * w) - s, int(10 + sy * h) - s, s * 2, s * 2)
+        return True
+
+    def draw_hero(self, wdg, cr):
+        import math
+        w = wdg.get_allocated_width()
+        H, wave = self.HERO_H, self.HERO_WAVE
+        h = H - wave
+        # achtergrond van de pagina onder de golf
+        cr.set_source_rgb(0xFD / 255.0, 0xEC / 255.0, 0xF4 / 255.0)
+        cr.paint()
+
+        # verloop met golvende onderrand
+        cr.move_to(0, 0)
+        cr.line_to(w, 0)
+        cr.line_to(w, h)
+        cr.curve_to(w * 0.72, h + wave * 1.25, w * 0.38, h - wave * 0.6, 0, h + wave * 0.7)
+        cr.close_path()
+        cr.save()
+        cr.clip_preserve()
+        ang = math.radians(12)
+        g = cairo_linear(0, 0, w * math.cos(ang), w * math.sin(ang))
+        for pos, (r, gg, b) in ((0.0, (118, 10, 66)), (0.25, (156, 15, 79)), (0.65, (227, 22, 111)), (1.0, (255, 112, 166))):
+            g.add_color_stop_rgb(pos, r / 255.0, gg / 255.0, b / 255.0)
+        cr.set_source(g)
+        cr.fill()
+
+        # zachte bellen rechts
+        cr.set_source_rgba(1, 1, 1, 22 / 255.0)
+        for cx, cy, r in ((w - 70, 70, 190), (w - 340, 180, 90), (w * 0.45 + 60, 0, 60)):
+            cr.arc(cx, cy, r, 0, 2 * math.pi)
+            cr.fill()
+        cr.set_source_rgba(1, 1, 1, 30 / 255.0)
+        cr.set_line_width(2)
+        cr.arc(w - 190, 110, 150, 0, 2 * math.pi)
+        cr.stroke()
+        cr.restore()
+
+        # witte gloed achter het logo
+        L = self.HERO_LOGO
+        cx, cy = 28 + L / 2.0, 14 + L / 2.0
+        rg = cairo_radial(cx, cy, 0, cx, cy, L / 2.0 + 18)
+        rg.add_color_stop_rgba(0, 1, 1, 1, 120 / 255.0)
+        rg.add_color_stop_rgba(1, 1, 1, 1, 0)
+        cr.set_source(rg)
+        cr.arc(cx, cy, L / 2.0 + 18, 0, 2 * math.pi)
+        cr.fill()
+
+        # twinkelende sterretjes
+        hh = h - 20
+        for i, (sx, sy) in enumerate(self.STARS):
+            t = 0.5 + 0.5 * math.sin(self.hero_phase + i * 1.7)
+            size = (5 + (i % 3) * 3.5) * (0.55 + 0.85 * t)
+            x, y = sx * w, 10 + sy * hh
+            k = size * 0.22
+            cr.move_to(x, y - size)
+            for px, py in ((x + k, y - k), (x + size, y), (x + k, y + k), (x, y + size), (x - k, y + k), (x - size, y), (x - k, y - k)):
+                cr.line_to(px, py)
+            cr.close_path()
+            cr.set_source_rgba(1, 1, 1, (70 + 170 * t) / 255.0)
+            cr.fill()
+        return False
 
     def health_check(self):
+        if self.busy:
+            self.info(T('Er loopt al een taak. Wacht tot die klaar is (of klik op Stoppen).'))
+            return
+        self.lbl_hero_status.set_text(T('Controle bezig...'))
+        for c in (self.card_junk, self.card_startup, self.card_updates, self.card_restore):
+            c.set_info('…', T('Controle bezig...'))
+
         def after_junk(total):
+            self.card_junk.set_info(core.fmt_size(total), T('in de geselecteerde onderdelen'), 'warn' if total > 0 else 'good')
+
             def work():
-                lines = [T('Rommel (geselecteerde onderdelen):   %s') % core.fmt_size(total)]
                 self.status(T("Opstartprogramma's tellen..."))
                 st = core.startup_entries()
                 a = len([e for e in st if e['enabled'] and e['kind'] == 'autostart'])
                 s = len([e for e in st if e['enabled'] and e['kind'] == 'systemd'])
-                lines.append(T("Opstartprogramma's ingeschakeld:   %d  (plus %d gebruikersservices)") % (a, s))
-                seen = set()
-                for m in core.list_mounts():
-                    if m['mount'] in ('/', core.home()) or core.home().startswith(m['mount'] + '/') and m['mount'] != '/':
-                        if m['mount'] in seen:
-                            continue
-                        seen.add(m['mount'])
-                        pct = int(round(100.0 * m['free'] / m['total'])) if m['total'] else 0
-                        lines.append(T('Station %s   %s vrij van %s (%d%%)%s') % (m['mount'], core.fmt_size(m['free']), core.fmt_size(m['total']), pct,
-                                                                             T('  <- weinig ruimte!') if pct < 10 else ''))
-                lines.append(T('Timeshift (systeemherstel):   %s') % (T('geïnstalleerd') if core.have('timeshift') else T('niet geïnstalleerd')))
                 self.status(T('Software-updates zoeken...'))
                 ups = core.list_updates()
-                lines.append(T('Software-updates beschikbaar:   %d') % len(ups))
-                return lines, ups, total
+                return a, s, core.have('timeshift'), ups
 
             def done(res):
-                lines, ups, total = res
-                self.lbl_health.set_text('\n'.join(lines))
+                a, s, ts, ups = res
+                self.card_startup.set_info(T('%d ingeschakeld') % a, T('plus %d gebruikersservices') % s, 'warn' if a > 10 else 'good')
+                if ts:
+                    self.card_restore.set_info(T('Geïnstalleerd'), T('momentopnamen via Extra → Systeemherstel'), 'good')
+                else:
+                    self.card_restore.set_info(T('Niet geïnstalleerd'), 'sudo apt install timeshift', 'warn')
+                self.card_updates.set_info(T('%d beschikbaar') % len(ups), T('klik om bij te werken') if ups else T('alles is bijgewerkt'),
+                                           'warn' if ups else 'good')
                 self.fill_updates(ups)
+                self.fill_home_drives()
                 self.btn_home_clean.set_sensitive(total > 0)
+                self.lbl_hero_status.set_text(T('Laatst gecontroleerd om %s') % time.strftime('%H:%M'))
                 self.status(T('Snelle controle voltooid'))
             self.bg(work, done)
         self.clean_run(analyze=True, quiet=True, done_cb=after_junk)
