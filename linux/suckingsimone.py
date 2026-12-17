@@ -98,6 +98,7 @@ button.ss-card:active { box-shadow: 0 2px 6px rgba(156, 15, 79, 0.18); }
 .ss-card progressbar.ss-bar-warn progress { background-image: linear-gradient(to right, #F4A65E, #E87814); }
 progressbar trough { background-color: #F8C8DE; min-height: 10px; border: none; }
 progressbar progress { background-color: #ffffff; min-height: 10px; border: none; }
+progressbar.ss-usage progress { background-color: #E3166F; }
 treeview.view:selected { background-color: #E3166F; color: #ffffff; }
 """
 
@@ -1338,62 +1339,384 @@ class App:
     def build_disk(self):
         pg = self.page(self.nb_extra, T('Schijfanalyse'))
         b = self.bar()
-        self.ent_disk = self.entry(core.home(), 34)
-        self.pack(b, [self.lbl(T('Map:')), self.ent_disk, self.btn(T('Bladeren...'), lambda: self._browse(self.ent_disk), 100),
-                      self.btn(T('Analyseren'), self.disk_run, 110), self.btn(T('Stoppen'), self.cancel.set, 90),
-                      self.btn(T('Tonen in bestandsbeheer'), self.disk_show, 190), self.btn(T('Naar prullenbak'), self.disk_trash, 140)])
+        self.cmb_disk = Gtk.ComboBoxText()
+        self.disk_choices = []
+        self.ent_disk = self.entry(core.home(), 30)
+        self.pack(b, [self.lbl(T('Schijf:')), self.cmb_disk, self.lbl(T('Map:')), self.ent_disk,
+                      self.btn(T('Bladeren...'), lambda: (self._browse(self.ent_disk), self.disk_usage_update()), 100),
+                      self.btn(T('Analyseren'), self.disk_run, 110), self.btn(T('Stoppen'), self.cancel.set, 90)])
         pg.pack_start(b, False, False, 0)
+
+        u = self.bar()
+        self.pb_disk = Gtk.ProgressBar()
+        self.pb_disk.get_style_context().add_class('ss-usage')
+        self.pb_disk.set_size_request(260, -1)
+        self.pb_disk.set_valign(Gtk.Align.CENTER)
+        self.lbl_usage = self.lbl('')
+        self.pack(u, [self.pb_disk, self.lbl_usage])
+        pg.pack_start(u, False, False, 0)
+
+        inner = self.notebook()
+        pg.pack_start(inner, True, True, 0)
+
+        # --- Weergave 1: mappenboom ---
+        tp = self.page(inner, T('Mappen'))
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
-        paned.set_position(360)
+        paned.set_position(420)
+        self.tree_store = Gtk.TreeStore(str, str, str, GObject.TYPE_PYOBJECT)
+        self.tree_view = Gtk.TreeView(model=self.tree_store)
+        self.tree_view.set_enable_search(True)
+        self.tree_view.set_search_column(0)
+        for i, (title, xalign, expand) in enumerate([(T('Map'), 0.0, True), (T('Grootte'), 1.0, False), ('%', 1.0, False)]):
+            r = Gtk.CellRendererText()
+            r.set_property('xalign', xalign)
+            if i == 0:
+                r.set_property('ellipsize', Pango.EllipsizeMode.END)
+            c = Gtk.TreeViewColumn(title, r, text=i)
+            c.set_resizable(True)
+            c.set_expand(expand)
+            self.tree_view.append_column(c)
+        self.tree_view.connect('test-expand-row', lambda v, it, path: self._tree_fill(it))
+        self.tree_view.get_selection().connect('changed', lambda *_: self.dir_show_items(self._tree_selected()))
+        self.tree_view.connect('focus-in-event', lambda *_: setattr(self, 'disk_focus', 'tree'))
+        sw = Gtk.ScrolledWindow()
+        sw.set_shadow_type(Gtk.ShadowType.IN)
+        sw.add(self.tree_view)
+        self.lv_dir = LV([(T('Naam'), 280, 's'), (T('Grootte'), 90, 'n'), (T('Aandeel'), 130, 'n'), ('%', 55, 'n'),
+                          (T('Bestanden'), 80, 'n'), (T('Mappen'), 70, 'n'), (T('Gewijzigd'), 130, 'n')], on_activate=self.dir_activate)
+        self.lv_dir.view.connect('focus-in-event', lambda *_: setattr(self, 'disk_focus', 'list'))
+        paned.pack1(sw, False, False)
+        paned.pack2(self.lv_dir.widget, True, False)
+        tp.pack_start(paned, True, True, 0)
+        tb = self.bar()
+        self.lbl_dir = self.lbl('')
+        self.lbl_dir.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        self.pack(tb, [self.btn(T('Map omhoog'), self.dir_up, 120), self.btn(T('Tonen in bestandsbeheer'), self.dir_show, 190),
+                       self.btn(T('Naar prullenbak'), self.dir_trash, 140)])
+        tb.pack_start(self.lbl_dir, True, True, 0)
+        tp.pack_start(tb, False, False, 0)
+
+        # --- Weergave 2: soorten en grote bestanden ---
+        sp = self.page(inner, T('Soorten en grote bestanden'))
+        paned2 = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+        paned2.set_position(360)
         self.lv_dcat = LV([(T('Categorie'), 130, 's'), (T('Bestanden'), 80, 'n'), (T('Grootte'), 90, 'n'), ('%', 50, 'n')])
         self.lv_dcat.view.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.lv_dcat.view.get_selection().connect('changed', lambda *_: self.disk_filter())
         self.lv_dfiles = LV([(T('Bestand'), 260, 's'), (T('Grootte'), 90, 'n'), (T('Gewijzigd'), 110, 'n'), (T('Map'), 420, 's')], on_activate=self.disk_show)
-        paned.pack1(self.lv_dcat.widget, False, False)
-        paned.pack2(self.lv_dfiles.widget, True, False)
-        pg.pack_start(paned, True, True, 0)
+        paned2.pack1(self.lv_dcat.widget, False, False)
+        paned2.pack2(self.lv_dfiles.widget, True, False)
+        sp.pack_start(paned2, True, True, 0)
+        sb = self.bar()
+        self.pack(sb, [self.btn(T('Tonen in bestandsbeheer'), self.disk_show, 190), self.btn(T('Naar prullenbak'), self.disk_trash, 140)])
+        sp.pack_start(sb, False, False, 0)
+
         self.disk_big = []
+        self.disk_root = None
+        self.disk_focus = 'tree'
+        self.disk_fill_choices()
+        self.cmb_disk.connect('changed', self._disk_choice_changed)
+        self.ent_disk.connect('activate', lambda *_: self.disk_usage_update())
+
+    # ---- schijven en gebruik ----
+    def disk_fill_choices(self):
+        self.cmb_disk.remove_all()
+        self.disk_choices = [core.home()]
+        self.cmb_disk.append_text(T('Persoonlijke map (%s)') % core.home())
+        for m in core.list_mounts():
+            self.disk_choices.append(m['mount'])
+            self.cmb_disk.append_text(T('%s  (%s, %s vrij van %s)') % (m['mount'], os.path.basename(m['device']), core.fmt_size(m['free']), core.fmt_size(m['total'])))
+        self.cmb_disk.set_active(0)
+        self.disk_usage_update()
+
+    def _disk_choice_changed(self, cmb):
+        i = cmb.get_active()
+        if 0 <= i < len(self.disk_choices):
+            self.ent_disk.set_text(self.disk_choices[i])
+        self.disk_usage_update()
+
+    def disk_usage_update(self):
+        u = core.disk_usage(self.ent_disk.get_text().strip() or '/')
+        if not u:
+            self.lbl_usage.set_text('')
+            self.pb_disk.set_fraction(0)
+            return
+        total, used, free = u
+        pct = 100.0 * used / total if total else 0
+        self.pb_disk.set_fraction(pct / 100.0)
+        self.lbl_usage.set_text(T('%s gebruikt van %s (%d%%), %s vrij') % (core.fmt_size(used), core.fmt_size(total), round(pct), core.fmt_size(free)))
 
     def _browse(self, entry):
         p = self.choose(True, entry.get_text())
         if p:
             entry.set_text(p)
 
+    # ---- scannen ----
     def disk_run(self):
-        root = self.ent_disk.get_text().strip()
+        root = os.path.abspath(self.ent_disk.get_text().strip())
         if not os.path.isdir(root):
             self.warn(T('Deze map bestaat niet.'))
             return
+        self.disk_usage_update()
+        u = core.disk_usage(root)
+        expected = u[1] if u and os.path.ismount(root) else 0
+
+        def prog(n, total, d):
+            self.status(T('Schijfanalyse... %d bestanden, %s (%s)') % (n, core.fmt_size(total), core.human_name(d)))
+            if expected:
+                self.progress(min(total, expected), expected)
 
         def work():
-            cats, big, total, n = {}, [], 0, 0
-            for path, name, st in core.walk_files(root, self.cancel, lambda k, d: self.status(T('Schijfanalyse... %d bestanden (%s)') % (k, d))):
-                c = core.category_of(name)
-                s = cats.setdefault(c, [0, 0])
-                s[0] += 1
-                s[1] += st.st_size
-                total += st.st_size
-                n += 1
-                if st.st_size >= 1 << 20:
-                    big.append((st.st_size, path, st.st_mtime))
-            big.sort(reverse=True)
-            return cats, big[:5000], total, n
+            return core.scan_tree(root, self.cancel, prog)
 
         def done(r):
-            cats, big, total, n = r
-            self.disk_big = big
+            top, exts, big = r
+            self.disk_root = top
+            self.disk_big = big[:5000]
+            # mappenboom
+            self.tree_store.clear()
+            it = self._tree_add(None, top)
+            self.tree_view.expand_row(self.tree_store.get_path(it), False)
+            self.tree_view.get_selection().select_iter(it)
+            # soorten
+            cats = {}
+            for ext, (cnt, size) in exts.items():
+                c = core.EXT_CAT.get(ext, 'Overig')
+                s = cats.setdefault(c, [0, 0])
+                s[0] += cnt
+                s[1] += size
+            total, n = top.size, top.files
             lv = self.lv_dcat
             lv.clear()
             lv.add([T('Alles'), n, core.fmt_size(total), 100], 'Alles', nums={1: n, 2: total, 3: 100})
             for c, (cnt, size) in sorted(cats.items(), key=lambda kv: -kv[1][1]):
                 pct = round(100.0 * size / total, 1) if total else 0
-                lv.add([T(c), cnt, core.fmt_size(size), str(pct) if ss_i18n.LANG == 'en' else str(pct).replace('.', ',')], c, nums={1: cnt, 2: size, 3: pct})
+                lv.add([T(c), cnt, core.fmt_size(size), self._pct(pct)], c, nums={1: cnt, 2: size, 3: pct})
             self.disk_filter('Alles')
-            self.status(T('Analyse klaar: %d bestanden, %s') % (n, core.fmt_size(total)))
+            denied = self._count_denied(top)
+            msg = (T('Analyse gestopt: %d bestanden, %s') if self.cancel.is_set() else T('Analyse klaar: %d bestanden, %s')) % (n, core.fmt_size(total))
+            if denied:
+                msg += T(' (%d mappen niet toegankelijk)') % denied
+            self.status(msg)
+            self.tree_view.grab_focus()
+        self.tree_store.clear()
+        self.lv_dir.clear()
         self.lv_dcat.clear()
         self.lv_dfiles.clear()
+        self.lbl_dir.set_text('')
         self.bg(work, done)
 
+    @staticmethod
+    def _pct(p):
+        s = '%.1f' % p
+        return s if ss_i18n.LANG == 'en' else s.replace('.', ',')
+
+    @staticmethod
+    def _count_denied(top):
+        n, stack = 0, [top]
+        while stack:
+            x = stack.pop()
+            n += x.denied
+            stack.extend(x.children)
+        return n
+
+    # ---- mappenboom ----
+    def _tree_row(self, node):
+        name = node.path if node.parent is None else node.name
+        return [name, core.fmt_size(node.size), '' if node.parent is None else self._pct(node.pct_of_parent()), node]
+
+    def _tree_add(self, parent_it, node):
+        it = self.tree_store.append(parent_it, self._tree_row(node))
+        if node.children:
+            self.tree_store.append(it, ['...', '', '', None])
+        return it
+
+    def _tree_fill(self, it):
+        """Vult de kinderen van een rij pas bij het uitklappen (een hele schijf heeft er tienduizenden)."""
+        child = self.tree_store.iter_children(it)
+        if child is None or self.tree_store[child][3] is not None:
+            return False
+        node = self.tree_store[it][3]
+        self.tree_store.remove(child)
+        for c in node.children:
+            self._tree_add(it, c)
+        return False
+
+    def _tree_selected(self):
+        model, it = self.tree_view.get_selection().get_selected()
+        return model[it][3] if it is not None else None
+
+    def _tree_iter_of(self, node):
+        """Zoekt (en klapt waar nodig uit) de rij van een DirNode."""
+        if node is None:
+            return None
+        chain = []
+        x = node
+        while x is not None:
+            chain.append(x)
+            x = x.parent
+        chain.reverse()
+        it = self.tree_store.get_iter_first()
+        if it is None or self.tree_store[it][3] is not chain[0]:
+            return None
+        for want in chain[1:]:
+            self._tree_fill(it)
+            c = self.tree_store.iter_children(it)
+            while c is not None and self.tree_store[c][3] is not want:
+                c = self.tree_store.iter_next(c)
+            if c is None:
+                return None
+            it = c
+        return it
+
+    def dir_select(self, node):
+        it = self._tree_iter_of(node)
+        if it is None:
+            return
+        path = self.tree_store.get_path(it)
+        if path.get_depth() > 1:
+            parent = path.copy()
+            parent.up()
+            self.tree_view.expand_to_path(parent)
+        self.tree_view.get_selection().select_iter(it)
+        self.tree_view.scroll_to_cell(path, None, False, 0, 0)
+
+    def dir_show_items(self, node):
+        lv = self.lv_dir
+        lv.freeze()
+        lv.clear()
+        if node is None:
+            lv.thaw()
+            self.lbl_dir.set_text('')
+            return
+        files = []
+        try:
+            with os.scandir(node.path) as it:
+                for e in it:
+                    try:
+                        if e.is_file(follow_symlinks=False):
+                            st = e.stat(follow_symlinks=False)
+                            files.append((st.st_size, e.path, st.st_mtime))
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        files.sort(reverse=True)
+        basis = max(1, node.size)
+        biggest = max(1, node.children[0].size if node.children else 0, files[0][0] if files else 0)
+
+        def row(obj, name, size, nfiles, ndirs, mtime, fg=None):
+            pct = 100.0 * size / basis
+            lv.add([name, core.fmt_size(size), core.text_bar(100.0 * size / biggest), self._pct(pct),
+                    '' if nfiles is None else nfiles, '' if ndirs is None else ndirs,
+                    time.strftime('%d-%m-%Y %H:%M', time.localtime(mtime)) if mtime else ''],
+                   obj, nums={1: size, 2: size, 3: size, 4: nfiles or 0, 5: ndirs or 0, 6: mtime}, fg=fg)
+
+        for c in node.children:
+            row(c, c.name + '/', c.size, c.files, c.dirs, c.mtime, '#888888' if c.denied else None)
+        limit = 1000
+        for size, path, mtime in files[:limit]:
+            row(('file', path, size), os.path.basename(path), size, None, None, mtime)
+        if len(files) > limit:
+            rest = files[limit:]
+            row(None, T('... nog %d kleinere bestanden') % len(rest), sum(f[0] for f in rest), len(rest), None, 0, '#888888')
+        lv.thaw()
+        self.lbl_dir.set_text(T('%s: %s in %d bestanden en %d mappen') % (node.path, core.fmt_size(node.size), node.files, node.dirs))
+
+    def dir_activate(self):
+        o = self.lv_dir.first()
+        if isinstance(o, core.DirNode):
+            self.dir_select(o)
+        elif isinstance(o, tuple):
+            core.show_in_fm(o[1])
+
+    def dir_up(self):
+        node = self._tree_selected()
+        if node is not None and node.parent is not None:
+            self.dir_select(node.parent)
+
+    def _dir_targets(self):
+        if self.disk_focus == 'list':
+            return [o for o in self.lv_dir.selected() if isinstance(o, (core.DirNode, tuple))]
+        node = self._tree_selected()
+        return [node] if node is not None and node.parent is not None else []
+
+    def dir_show(self):
+        t = self._dir_targets() if self.disk_focus == 'list' else [self._tree_selected()]
+        if t and t[0] is not None:
+            core.show_in_fm(t[0].path if isinstance(t[0], core.DirNode) else t[0][1])
+
+    def dir_trash(self):
+        targets = self._dir_targets()
+        if not targets:
+            return
+        size = sum(t.size if isinstance(t, core.DirNode) else t[2] for t in targets)
+        what = (targets[0].path if isinstance(targets[0], core.DirNode) else targets[0][1]) if len(targets) == 1 else T('%d onderdelen') % len(targets)
+        if not self.confirm(T('%s (%s) naar de prullenbak verplaatsen?') % (what, core.fmt_size(size))):
+            return
+        current = self._tree_selected()
+        done = 0
+        for t in targets:
+            if isinstance(t, core.DirNode):
+                try:
+                    core.trash(t.path)
+                except Exception:  # noqa: gio/shutil kunnen van alles melden; we kijken hieronder of het gelukt is
+                    pass
+                if os.path.exists(t.path):
+                    continue
+                it = self._tree_iter_of(t)
+                t.parent.children.remove(t)
+                t.parent.subtract(t.size, t.files, t.dirs + 1)
+                prefix = t.path + '/'
+                self.disk_big = [b for b in self.disk_big if not b[1].startswith(prefix)]
+                if current is t:
+                    current = t.parent
+                if it is not None:
+                    self.tree_store.remove(it)
+                done += 1
+            else:
+                try:
+                    core.trash(t[1])
+                except Exception:  # noqa
+                    pass
+                if os.path.exists(t[1]):
+                    continue
+                self._forget_file(t[1], t[2])
+                done += 1
+        core.log(T('Schijfanalyse: %d onderdelen naar prullenbak (%s)') % (done, core.fmt_size(size)))
+        self._tree_refresh()
+        self.dir_select(current)
+        self.dir_show_items(current)
+        self.disk_usage_update()
+
+    def _forget_file(self, path, size=None):
+        """Haalt een verwijderd bestand uit de boomtotalen en uit de lijst met grote bestanden."""
+        for b in self.disk_big:
+            if b[1] == path:
+                size = b[0] if size is None else size
+                self.disk_big.remove(b)
+                break
+        if size is None or self.disk_root is None:
+            return
+        node = self.disk_root.find(os.path.dirname(path))
+        if node is not None:
+            node.own_size -= size
+            node.own_files -= 1
+            node.subtract(size, 1, 0)
+
+    def _tree_refresh(self):
+        def walk(it):
+            while it is not None:
+                node = self.tree_store[it][3]
+                if node is not None:
+                    row = self._tree_row(node)
+                    self.tree_store[it][1] = row[1]
+                    self.tree_store[it][2] = row[2]
+                    walk(self.tree_store.iter_children(it))
+                it = self.tree_store.iter_next(it)
+        walk(self.tree_store.get_iter_first())
+
+    # ---- soorten en grote bestanden ----
     def disk_filter(self, cat=None):
         cat = cat or self.lv_dcat.first() or 'Alles'
         lv = self.lv_dfiles
@@ -1428,7 +1751,10 @@ class App:
             except OSError:
                 pass
         self.lv_dfiles.remove_objects(gone)
-        self.disk_big = [b for b in self.disk_big if b[1] not in set(gone)]
+        for p in gone:
+            self._forget_file(p)
+        self._tree_refresh()
+        self.dir_show_items(self._tree_selected())
 
     # ---- Dubbele bestanden ----
     def build_dupes(self):

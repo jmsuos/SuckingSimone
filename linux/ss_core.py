@@ -1227,6 +1227,143 @@ def walk_files(root, cancel, progress=None, one_fs=True):
                     continue
 
 
+class DirNode:
+    """Een map in de schijfanalyse, met de totalen van alles eronder."""
+    __slots__ = ('name', 'path', 'parent', 'children', 'size', 'own_size', 'files', 'dirs', 'own_files', 'mtime', 'denied')
+
+    def __init__(self, name, path, parent=None):
+        self.name, self.path, self.parent = name, path, parent
+        self.children = []
+        self.size = self.own_size = self.files = self.dirs = self.own_files = 0
+        self.mtime = 0.0
+        self.denied = False
+
+    def pct_of_parent(self):
+        p = self.parent
+        return 100.0 if p is None or p.size <= 0 else 100.0 * self.size / p.size
+
+    def subtract(self, size, files, dirs):
+        """Haalt een stuk weg (na verwijderen) en werkt de totalen naar boven toe bij."""
+        n = self
+        while n is not None:
+            n.size -= size
+            n.files -= files
+            n.dirs -= dirs
+            n = n.parent
+
+    def find(self, path):
+        """Zoekt de DirNode van een map onder deze map (of None)."""
+        root = self.path.rstrip('/') or '/'
+        if path != root and not path.startswith(root.rstrip('/') + '/'):
+            return None
+        cur = self
+        for part in [p for p in path[len(root):].split('/') if p]:
+            cur = next((c for c in cur.children if c.name == part), None)
+            if cur is None:
+                return None
+        return cur
+
+
+BIG_FILE_MIN = 1 << 20
+
+
+def scan_tree(root, cancel=None, progress=None, one_fs=True):
+    """
+    Scant een map naar een boom van DirNodes (zoals TreeSize). Symlinks worden overgeslagen en
+    hardlinks maar een keer geteld. Geeft (wortel, {extensie: [aantal, bytes]}, [(grootte, pad, mtime)]).
+    """
+    root = os.path.abspath(root)
+    try:
+        dev = os.lstat(root).st_dev
+    except OSError:
+        return DirNode(root, root), {}, []
+    top = DirNode(os.path.basename(root.rstrip('/')) or root, root)
+    order, stack = [], [top]
+    exts, big, seen_inodes = {}, [], set()
+    n = total = 0
+    while stack:
+        if cancel is not None and cancel.is_set():
+            break
+        node = stack.pop()
+        order.append(node)
+        try:
+            it = os.scandir(node.path)
+        except OSError:
+            node.denied = True
+            continue
+        with it:
+            for e in it:
+                try:
+                    if e.is_symlink():
+                        continue
+                    if e.is_dir(follow_symlinks=False):
+                        if e.path in SKIP_ROOTS:
+                            continue
+                        if one_fs and e.stat(follow_symlinks=False).st_dev != dev:
+                            continue
+                        child = DirNode(e.name, e.path, node)
+                        node.children.append(child)
+                        stack.append(child)
+                    elif e.is_file(follow_symlinks=False):
+                        st = e.stat(follow_symlinks=False)
+                        if st.st_nlink > 1:
+                            key = (st.st_dev, st.st_ino)
+                            if key in seen_inodes:
+                                continue
+                            seen_inodes.add(key)
+                        size = st.st_size
+                        node.own_size += size
+                        node.own_files += 1
+                        if st.st_mtime > node.mtime:
+                            node.mtime = st.st_mtime
+                        ext = os.path.splitext(e.name)[1].lower()
+                        s = exts.get(ext)
+                        if s is None:
+                            exts[ext] = s = [0, 0]
+                        s[0] += 1
+                        s[1] += size
+                        if size >= BIG_FILE_MIN:
+                            big.append((size, e.path, st.st_mtime))
+                        n += 1
+                        total += size
+                        if progress and n % 2000 == 0:
+                            progress(n, total, node.path)
+                except OSError:
+                    continue
+    # Totalen van onder naar boven: in omgekeerde volgorde komt elk kind voor zijn ouder
+    for node in reversed(order):
+        node.size = node.own_size + sum(c.size for c in node.children)
+        node.files = node.own_files + sum(c.files for c in node.children)
+        node.dirs = len(node.children) + sum(c.dirs for c in node.children)
+        node.mtime = max([node.mtime] + [c.mtime for c in node.children])
+        node.children.sort(key=lambda c: -c.size)
+    big.sort(reverse=True)
+    return top, exts, big
+
+
+def disk_usage(path):
+    """(totaal, gebruikt, vrij) van het bestandssysteem waar path op staat, of None."""
+    try:
+        u = shutil.disk_usage(path)
+        return u.total, u.used, u.free
+    except OSError:
+        return None
+
+
+def text_bar(pct, width=12):
+    """Tekstbalkje van blokjes, bijv. '██████▍' voor 64%."""
+    if not pct or pct <= 0:
+        return ''
+    units = min(pct, 100) / 100.0 * width * 8
+    full, part = int(units // 8), int(round(units % 8))
+    if part == 8:
+        full, part = full + 1, 0
+    s = '█' * full
+    if part and full < width:
+        s += '▏▎▍▌▋▊▉'[part - 1]
+    return s or '▏'
+
+
 def open_path(path):
     """Opent een map of bestand met het standaardprogramma."""
     try:

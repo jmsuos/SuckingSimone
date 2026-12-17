@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace SuckingSimone.UI
 {
-    // Extra: Schijfanalyse en Dubbele bestanden
+    // Extra: Dubbele bestanden (en de soortindeling die de schijfanalyse gebruikt)
     internal sealed partial class MainForm
     {
         private static readonly Dictionary<string, string> ExtCat = BuildExtCat();
@@ -31,59 +31,7 @@ namespace SuckingSimone.UI
             return d;
         }
 
-        private static string CategoryOf(FileInfo f) => ExtCat.TryGetValue(f.Extension, out string c) ? c : L.T("Overig");
-
-        // ==================================================================
-        //  Schijfanalyse
-        // ==================================================================
-        private ListView lvDiskCat, lvDiskFiles;
-        private List<FileInfo> diskBig = new List<FileInfo>();
-
-        private TabPage BuildDiskTab()
-        {
-            var tab = Theme.Tab(L.T("Schijfanalyse"));
-            var bar = Theme.Bar();
-            var txtPath = Theme.TextBox(300, Path.GetPathRoot(Environment.SystemDirectory));
-            var btnBrowse = Theme.Button(L.T("Bladeren..."), 90);
-            var btnRun = Theme.Button(L.T("Analyseren"), 100);
-            var btnStop = Theme.Button(L.T("Stoppen"), 80);
-            var btnShow = Theme.Button(L.T("Tonen in Verkenner"), 140);
-            var btnDel = Theme.Button(L.T("Naar prullenbak"), 120);
-            Theme.Add(bar, Theme.Label(L.T("Map:")), txtPath, btnBrowse, btnRun, btnStop, btnShow, btnDel);
-            var split = Theme.Split(340);
-            lvDiskCat = Theme.ListView(new[] { L.T("Categorie"), L.T("Bestanden"), L.T("Grootte"), "%" }, new[] { 130, 80, 80, 45 });
-            lvDiskFiles = Theme.ListView(new[] { L.T("Bestand"), L.T("Grootte"), L.T("Gewijzigd"), L.T("Map") }, new[] { 260, 90, 120, 420 });
-            split.Panel1.Controls.Add(lvDiskCat);
-            split.Panel2.Controls.Add(lvDiskFiles);
-            Theme.Add(tab, split, bar);
-            split.BringToFront();
-
-            btnBrowse.Click += (s, e) => BrowseInto(txtPath);
-            btnStop.Click += (s, e) => cancelWalk = true;
-            btnRun.Click += async (s, e) => await RunBusy(() => DiskAnalyze(txtPath.Text.Trim()));
-            lvDiskCat.SelectedIndexChanged += (s, e) =>
-            {
-                if (lvDiskCat.SelectedItems.Count > 0) ShowDiskFiles(lvDiskCat.SelectedItems[0].Tag as string);
-            };
-            btnShow.Click += (s, e) =>
-            {
-                if (lvDiskFiles.SelectedItems.Count > 0) Util.OpenInExplorer(lvDiskFiles.SelectedItems[0].Tag as string);
-            };
-            lvDiskFiles.DoubleClick += (s, e) => btnShow.PerformClick();
-            btnDel.Click += (s, e) =>
-            {
-                var sel = lvDiskFiles.SelectedItems.Cast<ListViewItem>().ToList();
-                if (sel.Count == 0) return;
-                if (!Dialogs.Confirm(L.F("{0} bestand(en) naar de prullenbak verplaatsen?", sel.Count))) return;
-                foreach (var li in sel)
-                {
-                    string p = (string)li.Tag;
-                    try { Util.RecycleFile(p); } catch { }
-                    if (!File.Exists(p)) lvDiskFiles.Items.Remove(li);
-                }
-            };
-            return tab;
-        }
+        private static string CategoryOfExt(string ext) => ext != null && ExtCat.TryGetValue(ext, out string c) ? c : L.T("Overig");
 
         private void BrowseInto(TextBox target)
         {
@@ -92,55 +40,6 @@ namespace SuckingSimone.UI
                 if (Directory.Exists(target.Text)) dlg.SelectedPath = target.Text;
                 if (dlg.ShowDialog(this) == DialogResult.OK) target.Text = dlg.SelectedPath;
             }
-        }
-
-        private async Task DiskAnalyze(string root)
-        {
-            if (!Directory.Exists(root)) { Dialogs.Warn(L.T("Deze map bestaat niet.")); return; }
-            lvDiskCat.Items.Clear();
-            lvDiskFiles.Items.Clear();
-            cancelWalk = false;
-
-            var stats = new Dictionary<string, long[]>();     // categorie -> { aantal, bytes }
-            var big = new List<FileInfo>();
-            long total = 0;
-            long count = await Task.Run(() => Util.FileWalk(root, f =>
-            {
-                long len;
-                try { len = f.Length; } catch { return; }
-                string c = CategoryOf(f);
-                if (!stats.TryGetValue(c, out long[] st)) stats[c] = st = new long[2];
-                st[0]++;
-                st[1] += len;
-                total += len;
-                if (len >= 1024 * 1024) big.Add(f);
-            }, () => cancelWalk, (n, d) => SetStatus(L.F("{0}... {1:N0} bestanden ({2})", L.T("Schijfanalyse"), n, d))));
-
-            diskBig = big.OrderByDescending(f => f.Length).ToList();
-            lvDiskCat.BeginUpdate();
-            lvDiskCat.Items.Add(Theme.Item(L.T("Alles"), L.T("Alles"), count.ToString("N0"), Util.FormatSize(total), "100"));
-            foreach (var kv in stats.OrderByDescending(x => x.Value[1]))
-            {
-                double pct = total > 0 ? Math.Round(100.0 * kv.Value[1] / total, 1) : 0;
-                lvDiskCat.Items.Add(Theme.Item(kv.Key, kv.Key, kv.Value[0].ToString("N0"), Util.FormatSize(kv.Value[1]), pct.ToString()));
-            }
-            lvDiskCat.EndUpdate();
-            ShowDiskFiles(L.T("Alles"));
-            SetStatus(L.F(cancelWalk ? "Analyse gestopt: {0:N0} bestanden, {1}" : "Analyse klaar: {0:N0} bestanden, {1}", count, Util.FormatSize(total)));
-        }
-
-        private void ShowDiskFiles(string cat)
-        {
-            lvDiskFiles.BeginUpdate();
-            lvDiskFiles.Items.Clear();
-            int n = 0;
-            foreach (var f in diskBig)
-            {
-                if (!string.IsNullOrEmpty(cat) && cat != L.T("Alles") && CategoryOf(f) != cat) continue;
-                lvDiskFiles.Items.Add(Theme.Item(f.FullName, f.Name, Util.FormatSize(f.Length), f.LastWriteTime.ToString("dd-MM-yyyy"), f.DirectoryName));
-                if (++n >= 1500) break;
-            }
-            lvDiskFiles.EndUpdate();
         }
 
         // ==================================================================

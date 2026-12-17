@@ -33,6 +33,15 @@ namespace SuckingSimone
                 Application.Run(new MainForm { TourDir = args[1] });
                 return 0;
             }
+            if (args.Length >= 3 && args[0] == "--disktest")
+            {
+                App.Init();
+                ForceLang();
+                var form = new MainForm();
+                form.Shown += async (s, e) => await form.RunDiskTest(args[1], args[2]);
+                Application.Run(form);
+                return 0;
+            }
 #else
             // Het manifest vraagt al om beheerdersrechten. Dit vangt alleen een vreemde start af.
             if (!IsAdmin())

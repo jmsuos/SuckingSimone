@@ -48,6 +48,33 @@ namespace SuckingSimone.UI
             return lv;
         }
 
+        /// <summary>Kleine iconen voor de schijfanalyse: 0 = map, 1 = bestand.</summary>
+        public static ImageList DiskIcons()
+        {
+            var il = new ImageList { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit };
+            var folder = new Bitmap(16, 16);
+            using (var g = Graphics.FromImage(folder))
+            using (var dark = new SolidBrush(PinkDark))
+            using (var fill = new SolidBrush(Pink))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.FillRectangle(dark, 1, 3, 6, 3);
+                g.FillRectangle(fill, 1, 5, 14, 9);
+            }
+            var file = new Bitmap(16, 16);
+            using (var g = Graphics.FromImage(file))
+            using (var pen = new Pen(Color.Gray))
+            {
+                g.FillPolygon(Brushes.White, new[] { new Point(3, 1), new Point(10, 1), new Point(13, 4), new Point(13, 14), new Point(3, 14) });
+                g.DrawPolygon(pen, new[] { new Point(3, 1), new Point(10, 1), new Point(13, 4), new Point(13, 14), new Point(3, 14) });
+                g.DrawLine(pen, 10, 1, 10, 4);
+                g.DrawLine(pen, 10, 4, 13, 4);
+            }
+            il.Images.Add(folder);
+            il.Images.Add(file);
+            return il;
+        }
+
         public static ListViewItem Item(object tag, params string[] cols)
         {
             var li = new ListViewItem(cols.Length > 0 ? cols[0] ?? "" : "");
@@ -127,9 +154,18 @@ namespace SuckingSimone.UI
         {
             var a = (ListViewItem)x;
             var b = (ListViewItem)y;
-            int r = CompareText(Cell(a, Column), Cell(b, Column));
-            if (r == 0 && Column != 0) r = CompareText(Cell(a, 0), Cell(b, 0));
+            int r = CompareCell(a, b, Column);
+            if (r == 0 && Column != 0) r = CompareCell(a, b, 0);
             return Descending ? -r : r;
+        }
+
+        private static int CompareCell(ListViewItem a, ListViewItem b, int col)
+        {
+            // Een sorteerwaarde in SubItem.Tag (bijv. exacte bytes of een percentage) gaat voor de getoonde tekst
+            object ta = col < a.SubItems.Count ? a.SubItems[col].Tag : null;
+            object tb = col < b.SubItems.Count ? b.SubItems[col].Tag : null;
+            if (ta is IComparable ca && tb != null && ta.GetType() == tb.GetType()) return ca.CompareTo(tb);
+            return CompareText(Cell(a, col), Cell(b, col));
         }
 
         private static string Cell(ListViewItem li, int col)

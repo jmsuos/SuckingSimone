@@ -74,6 +74,21 @@ namespace SuckingSimone
         public static void RecycleFile(string path)
             => FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
 
+        public static void RecycleDirectory(string path)
+            => FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+
+        /// <summary>Tekstbalkje van blokjes, bijv. "██████▍" voor 64% (breedte = aantal hele blokjes).</summary>
+        public static string Bar(double percent, int width = 10)
+        {
+            if (double.IsNaN(percent) || percent <= 0) return "";
+            double units = Math.Min(percent, 100) / 100.0 * width * 8;
+            int full = (int)(units / 8), part = (int)Math.Round(units % 8);
+            if (part == 8) { full++; part = 0; }
+            string s = new string('█', full);
+            if (part > 0 && full < width) s += "▏▎▍▌▋▊▉"[part - 1].ToString();
+            return s.Length == 0 ? "▏" : s;
+        }
+
         /// <summary>Map of bestand volledig verwijderen, ook als er alleen-lezen bestanden in staan.</summary>
         public static void DeleteTree(string path)
         {
