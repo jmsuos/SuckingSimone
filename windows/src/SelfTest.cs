@@ -60,6 +60,22 @@ namespace SuckingSimone
                     Check(new[] { "9", (12345).ToString("N0"), "100" }, "9, 100, " + (12345).ToString("N0")),
                     Check(new[] { "bestand10", "Bestand2", "appel" }, "bestand10, Bestand2, appel", twice: true));
             });
+            Step("Schijfboom %WINDIR%\\Web", () =>
+            {
+                string fonts = Path.Combine(Util.Windir, "Web");
+                var sc = new DiskScanner(() => false);
+                var root = sc.Scan(fonts);
+                long walked = 0;
+                Util.FileWalk(fonts, f => walked += f.Length, () => false, null);
+                long sumChildren = root.OwnSize + root.Children.Sum(c => c.Size);
+                if (root.Size != sumChildren) throw new Exception($"totaal {root.Size} <> som {sumChildren}");
+                if (root.Size != walked) throw new Exception($"boom {root.Size} <> wandeling {walked}");
+                if (sc.Extensions.Values.Sum(v => v[1]) != root.Size) throw new Exception("extensies tellen niet op");
+                for (int i = 1; i < root.Children.Count; i++)
+                    if (root.Children[i].Size > root.Children[i - 1].Size) throw new Exception("niet op grootte gesorteerd");
+                return $"{Util.FormatSize(root.Size)}, {root.Files:N0} bestanden, {root.Dirs:N0} mappen, {sc.BigFiles.Count} groot";
+            });
+            Step("Balkje", () => string.Join(" | ", new[] { 0.0, 3, 50, 64, 100 }.Select(p => $"{p}%=[{Util.Bar(p)}]")));
             Step("FileExistsLoose", () => $"notepad.exe={Util.FileExistsLoose("notepad.exe")}, C:\\bestaat\\niet.exe={Util.FileExistsLoose(@"C:\bestaat\niet.exe")}");
 
             Step("Opschoon-onderdelen", () => Cleaner.Items.Count + " onderdelen in " + Cleaner.Items.Select(i => i.Cat).Distinct().Count() + " categorieen: " +
