@@ -11,7 +11,7 @@ namespace SuckingSimone
     internal static class App
     {
         public const string Name = "Sucking Simone";
-        public const string Version = "1.1.2";
+        public const string Version = "1.1.3";
 
         public static string DataDir { get; private set; }
         public static string BackupDir { get; private set; }

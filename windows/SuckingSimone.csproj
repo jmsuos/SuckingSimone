@@ -16,7 +16,7 @@
     <ApplicationIcon>SuckingSimone.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <Product>Sucking Simone</Product>
     <Description>Een open, bloatware-vrij alternatief voor CCleaner</Description>
     <Copyright>Copyright (c) 2026 J.M. Suos - MIT-licentie</Copyright>
