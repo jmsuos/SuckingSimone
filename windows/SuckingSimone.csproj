@@ -19,9 +19,12 @@
     <Version>1.1.2</Version>
     <Product>Sucking Simone</Product>
     <Description>Een open, bloatware-vrij alternatief voor CCleaner</Description>
-    <Copyright>Vrij te gebruiken</Copyright>
+    <Copyright>Copyright (c) 2026 J.M. Suos - MIT-licentie</Copyright>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>embedded</DebugType>
+    <!-- Geen lokale paden (C:\Users\...) in de exe: bronpaden worden in de PDB vervangen door /_/ -->
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 

@@ -86,7 +86,8 @@ def data_files():
     files = [('usr/bin/suckingsimone', LAUNCHER, 0o755),
              ('usr/share/applications/suckingsimone.desktop', DESKTOP, 0o644),
              ('usr/share/pixmaps/suckingsimone.png', read('SuckingSimone.png'), 0o644),
-             ('usr/share/doc/suckingsimone/LEESMIJ.md', read('LEESMIJ.md'), 0o644)]
+             ('usr/share/doc/suckingsimone/LEESMIJ.md', read('LEESMIJ.md'), 0o644),
+             ('usr/share/doc/suckingsimone/copyright', read(os.path.join('..', 'LICENSE')), 0o644)]
     for f in APP_FILES:
         files.append(('usr/share/suckingsimone/' + f, read(f), 0o755 if f in EXECUTABLE else 0o644))
     return files
