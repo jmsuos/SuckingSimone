@@ -72,6 +72,7 @@ De volledige broncode staat in deze repository. Je kunt zelf nagaan wat het prog
   - [5. Opties](#5-opties)
   - [Veelgestelde vragen](#-veelgestelde-vragen)
 - [Voor ontwikkelaars](#-voor-ontwikkelaars)
+- [Licentie](#-licentie)
 - [In English](#in-english)
 
 ## 🚀 Installeren
@@ -241,6 +242,10 @@ python3 bouw-deb.py 1.1
 
 Meer over de opbouw van de code, testopties en de bestanden per map staat in [`windows/LEESMIJ.md`](windows/LEESMIJ.md) en [`linux/LEESMIJ.md`](linux/LEESMIJ.md).
 
+## 📜 Licentie
+
+Sucking Simone valt onder de [MIT-licentie](LICENSE). Je mag de code gebruiken, aanpassen en verder verspreiden, ook commercieel, zolang de licentietekst erbij blijft. Er is geen garantie: gebruik is op eigen risico.
+
 ---
 
 ## In English
@@ -256,6 +261,8 @@ Meer over de opbouw van de code, testopties en de bestanden per map staat in [`w
 3. **Registry** (Windows) / **Leftovers** (Linux): *Scan for issues*, review the list, then *Fix selected*. A backup is made before every fix.
 4. **Tools**: uninstall programs, software updates, drivers, startup, context menu, browser extensions, a TreeSize-style disk analyzer, duplicate finder, system restore and drive wiper.
 5. **Options**: age filter for temp files, secure deletion, restore point before registry fixes, exclusions, log, and **Language / Taal**.
+
+**License:** [MIT](LICENSE). Provided as is, without warranty.
 
 <div align="center">
 <br>
