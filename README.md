@@ -4,269 +4,321 @@
 
 # Sucking Simone
 
-**Zuigt al je rommel weg. Geen account, geen licentie, geen reclame.**
-
-*Sucks away all your junk. No account, no license, no ads.*
-
-[![Nieuwste release](https://img.shields.io/github/v/release/jmsuos/SuckingSimone?label=release&color=e3136f&style=for-the-badge)](https://github.com/jmsuos/SuckingSimone/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jmsuos/SuckingSimone/total?color=ff70a6&style=for-the-badge)](https://github.com/jmsuos/SuckingSimone/releases)
+**Sucks away all your junk. No account, no license, no ads.**
 <br>
-![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-760a42?style=flat-square&logo=windows&logoColor=white)
-![Linux Mint / Ubuntu](https://img.shields.io/badge/Linux-Mint%20%2F%20Ubuntu-760a42?style=flat-square&logo=linux&logoColor=white)
-![Nederlands / English](https://img.shields.io/badge/taal-NL%20%2F%20EN-760a42?style=flat-square)
-![Geen telemetrie](https://img.shields.io/badge/telemetrie-geen-760a42?style=flat-square)
+An open, bloat-free alternative to CCleaner for Windows and Linux, in English and Dutch.
 
-### [⬇️ Download de nieuwste versie](https://github.com/jmsuos/SuckingSimone/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/jmsuos/SuckingSimone?label=release&color=e3136f&style=for-the-badge)](https://github.com/jmsuos/SuckingSimone/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jmsuos/SuckingSimone/total?color=ff70a6&style=for-the-badge)](https://github.com/jmsuos/SuckingSimone/releases)
+[![License](https://img.shields.io/badge/license-MIT-760a42?style=for-the-badge)](LICENSE)
+<br>
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-760a42?style=flat-square&logo=windows11&logoColor=white)
+![Linux Mint / Ubuntu](https://img.shields.io/badge/Linux-Mint%20%2F%20Ubuntu-760a42?style=flat-square&logo=linux&logoColor=white)
+![C# / Python](https://img.shields.io/badge/C%23%20%C2%B7%20Python-WinForms%20%C2%B7%20GTK3-760a42?style=flat-square&logo=dotnet&logoColor=white)
+![English / Nederlands](https://img.shields.io/badge/language-EN%20%2F%20NL-760a42?style=flat-square)
+![No telemetry](https://img.shields.io/badge/telemetry-none-760a42?style=flat-square)
+
+### [⬇️ Download the latest version](https://github.com/jmsuos/SuckingSimone/releases/latest)
+
+[Download](#-download) ·
+[Getting started](#-getting-started) ·
+[Features](#-features) ·
+[What's new](#-whats-new) ·
+[Building](#-building-from-source) ·
+[🇳🇱 Nederlands](#-nederlands)
 
 </div>
 
-<br>
+---
 
-Een open, bloatware-vrij alternatief voor CCleaner, voor **Windows** en **Linux**. Rommel opruimen, opstartprogramma's temmen, software bijwerken en zien wat je schijf vol zet. Zonder account, abonnement of "Pro"-knoppen.
-
-*An open, bloat-free alternative to CCleaner for Windows and Linux. Available in Dutch and English: the app follows your system language, and you can change it under **Options → Language**. An English summary is at the [bottom of this page](#in-english).*
-
-![Het overzicht van Sucking Simone](docs/screenshots/overzicht.png)
-
-## ✨ Waarom Sucking Simone?
+## ✨ At a glance
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-### 🧹 Alles in één
-Opschonen, register, opstartprogramma's, updates, stuurprogramma's, schijfanalyse, dubbele bestanden, systeemherstel en schijf wissen.
+### 🧹 All in one
+Cleaning, registry, startup programs, software updates, drivers, disk analysis, duplicate files, system restore and drive wiping.
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-### 🚫 Geen bloat
-Geen account, licentie, upgrade-schermen, reclame of telemetrie. Geen achtergronddienst, tray-icoon of automatische updater.
+### 🚫 No bloat
+No account, license, upgrade screens, ads or telemetry. No background service, tray icon or automatic updater.
+
+</td>
+<td width="33%" valign="top">
+
+### 📦 Nothing to install
+One exe of about 1 MB on Windows. On Linux a `.deb` package or two Python files. Everything it needs is already on your system.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 📦 Niets te installeren
-Eén exe van ongeveer 1 MB op Windows. Op Linux een `.deb`-pakket of twee Python-bestanden. Alles wat nodig is, zit al in je systeem.
+### 🗂️ See what fills your disk
+A folder tree sorted by size, like TreeSize, with one-click removal to the Recycle Bin and a breakdown by file type.
 
 </td>
 <td valign="top">
 
-### 🔍 Open en leesbaar
-De volledige broncode staat in deze repository. Je kunt zelf nagaan wat het programma doet, en het zelf bouwen.
+### ♻️ Safe by default
+Analyze first, then clean. Every registry fix is backed up, with a restore point first, and what's ticked by default is safe for everyone.
+
+</td>
+<td valign="top">
+
+### 🔍 Open and readable
+The full source code is in this repository. You can check for yourself what the program does, and build it yourself.
 
 </td>
 </tr>
 </table>
 
-## 📑 Inhoud
+![The Sucking Simone overview](docs/screenshots/overzicht.png)
 
-- [Installeren](#-installeren)
-- [Handleiding](#-handleiding)
-  - [1. Het overzicht](#1-het-overzicht)
-  - [2. Rommel opschonen](#2-rommel-opschonen)
-  - [3. Het register (Windows) of restanten (Linux)](#3-het-register-windows-of-restanten-linux)
-  - [4. Extra hulpmiddelen](#4-extra-hulpmiddelen)
-  - [5. Opties](#5-opties)
-  - [Veelgestelde vragen](#-veelgestelde-vragen)
-- [Voor ontwikkelaars](#-voor-ontwikkelaars)
-- [Licentie](#-licentie)
-- [In English](#in-english)
+## 📦 Download
 
-## 🚀 Installeren
+| Platform | File |
+|---|---|
+| 🪟 Windows 10/11 | `SuckingSimone.exe`: no installation needed |
+| 🐧 Linux Mint, Ubuntu, Debian | `suckingsimone_<version>_all.deb` |
 
-### Windows 10 / 11
+The Windows exe is on the [latest release](https://github.com/jmsuos/SuckingSimone/releases/latest); the Linux package is on the [1.1 release](https://github.com/jmsuos/SuckingSimone/releases/tag/v1.1) (nothing changed for Linux since). Each release has a `SHA256SUMS.txt`.
 
-1. Download **`SuckingSimone.exe`** bij [Releases](https://github.com/jmsuos/SuckingSimone/releases/latest).
-2. Dubbelklik erop en klik bij de UAC-melding op **Ja**. Sucking Simone heeft beheerdersrechten nodig om systeemmappen op te schonen.
-3. Klaar. Er is niets te installeren: het programma draait op .NET Framework 4.8, dat standaard in Windows zit.
+## 🚀 Getting started
+
+### 🪟 Windows 10 / 11
+
+1. Download **`SuckingSimone.exe`** from [Releases](https://github.com/jmsuos/SuckingSimone/releases/latest).
+2. Double-click it and click **Yes** at the UAC prompt. Sucking Simone needs administrator rights to clean system folders.
+3. That's it. There is nothing to install: it runs on .NET Framework 4.8, which ships with Windows.
 
 > [!TIP]
-> Zie je **"Windows heeft uw pc beschermd"** (SmartScreen)? Klik op *Meer informatie* → **Toch uitvoeren**. Die melding verschijnt bij elk programma zonder digitale handtekening.
+> Seeing **"Windows protected your PC"** (SmartScreen)? Click *More info* → **Run anyway**. That message appears for every program without a digital signature.
 
-### Linux Mint / Ubuntu / Debian
-
-Download **`suckingsimone_<versie>_all.deb`** bij [Releases](https://github.com/jmsuos/SuckingSimone/releases) en installeer het:
+### 🐧 Linux Mint / Ubuntu / Debian
 
 ```bash
 sudo apt install ./suckingsimone_1.1_all.deb
 ```
 
-Start Sucking Simone daarna vanuit het menu, als **gewone gebruiker** (dus niet met `sudo`). Voor systeemonderdelen, zoals de apt-cache, vraagt het programma zelf om je wachtwoord. Installeren zonder pakket kan ook: zie [`linux/LEESMIJ.md`](linux/LEESMIJ.md).
+Then start Sucking Simone from the menu as a **normal user** (not with `sudo`). For system parts, such as the apt cache, it asks for your password itself. Installing without a package also works: see [`linux/LEESMIJ.md`](linux/LEESMIJ.md).
 
-## 📖 Handleiding
+### 🌐 Language
 
-De schermafbeeldingen hieronder komen uit de Windows-versie in het Engels. De Linux-versie heeft dezelfde indeling en dezelfde knoppen.
+The app follows your system language. Change it under **Options → Language**, then click *Restart now*.
 
-### 1. Het overzicht
+## 🧭 Features
 
-Bij het starten opent Sucking Simone op het **Overzicht** (*Overview*). Hier zie je in één oogopslag hoe je pc ervoor staat.
+The screenshots below are from the Windows version in English. The Linux version has the same layout and the same buttons.
 
-1. Klik op **Snelle controle uitvoeren** (*Run quick check*). Sucking Simone telt hoeveel rommel er is, hoeveel programma's mee opstarten, of er software-updates klaarstaan en wanneer het laatste herstelpunt is gemaakt.
-2. Elke kaart krijgt een gekleurd bolletje: 🟢 alles in orde, 🟠 er valt iets te winnen. Klik op een kaart om direct naar het bijbehorende onderdeel te gaan.
-3. Klik op **Rommel opschonen** (*Clean up junk*) om meteen op te schonen met de standaardselectie.
+### 1. Overview
 
-Onder **Opslag** (*Storage*) staat per schijf hoeveel ruimte er nog vrij is.
+When it starts, Sucking Simone opens on the **Overview**, which shows at a glance how your PC is doing.
 
-### 2. Rommel opschonen
+1. Click **Run quick check**. Sucking Simone counts how much junk there is, how many programs start with Windows, whether software updates are waiting and when the last restore point was made.
+2. Each card gets a colored dot: 🟢 all fine, 🟠 something to gain. Click a card to go straight to that section.
+3. Click **Clean up junk** to clean right away with the default selection.
 
-![Het tabblad Opschonen](docs/screenshots/opschonen.png)
+Under **Storage** you see how much space is left on each drive.
 
-Op het tabblad **Opschonen** (*Clean*) bepaal je zelf wat er weg mag.
+### 2. Clean
 
-1. **Kies links wat je wilt opschonen.** De onderdelen zijn gegroepeerd: Windows, elke geïnstalleerde browser en je apps. Alleen browsers en apps die op je pc staan, worden getoond. Wat standaard aangevinkt staat, is veilig voor iedereen.
-2. **Klik op Analyseren** (*Analyze*). Er wordt nog niets verwijderd. Rechts zie je per onderdeel hoeveel bestanden en hoeveel ruimte het oplevert.
-3. **Klik op Opschonen** (*Clean*). In de kolom *Resultaat* zie je wat er is opgeruimd en hoeveel bestanden zijn overgeslagen omdat ze in gebruik waren.
+![The Clean tab](docs/screenshots/opschonen.png)
 
-Met **Standaardselectie** (*Default selection*) zet je de vinkjes terug zoals ze oorspronkelijk stonden.
+On the **Clean** tab you decide what may go.
+
+1. **Pick what to clean on the left.** Items are grouped: Windows, each installed browser and your apps. Only browsers and apps that are on your PC are shown. What's ticked by default is safe for everyone.
+2. **Click Analyze.** Nothing is deleted yet. On the right you see how many files and how much space each item frees up.
+3. **Click Clean.** The *Result* column shows what was cleaned and how many files were skipped because they were in use.
+
+**Default selection** puts the ticks back the way they were.
 
 > [!WARNING]
-> Bij het opschonen worden bestanden echt verwijderd, niet naar de prullenbak verplaatst. Vink **Cookies** en **Geschiedenis** alleen aan als je opnieuw wilt inloggen op websites en je browsergeschiedenis kwijt wilt.
+> Cleaning really deletes files; they don't go to the Recycle Bin. Only tick **Cookies** and **History** if you're fine signing in to websites again and losing your browser history.
 
 > [!NOTE]
-> Staat een browser open? Dan vraagt Sucking Simone of hij gesloten mag worden, want anders kunnen zijn bestanden niet worden opgeschoond. In de opties kun je instellen dat dit automatisch gebeurt.
+> Is a browser open? Sucking Simone asks whether it may close it, because otherwise its files can't be cleaned. In the options you can make this happen automatically.
 
-### 3. Het register (Windows) of restanten (Linux)
+### 3. Registry (Windows) or Leftovers (Linux)
 
-![Het tabblad Register](docs/screenshots/register.png)
+![The Registry tab](docs/screenshots/register.png)
 
-Programma's laten na het verwijderen vaak verwijzingen achter. Op het tabblad **Register** (*Registry*) ruim je die op.
+Programs often leave references behind after they are removed. The **Registry** tab cleans those up.
 
-1. Vink links aan welke soorten verwijzingen je wilt controleren. *Windows-services* staat standaard uit: zet die alleen aan als je weet wat je doet.
-2. Klik op **Zoeken naar problemen** (*Scan for issues*).
-3. Controleer de lijst, vink uit wat je wilt houden, en klik op **Geselecteerde oplossen** (*Fix selected*).
+1. Tick which kinds of references to check on the left. *Windows services* is off by default: only switch it on if you know what you're doing.
+2. Click **Scan for issues**.
+3. Review the list, untick what you want to keep, and click **Fix selected**.
 
-Voor elke reparatie maakt Sucking Simone automatisch een `.reg`-back-up, en standaard ook een systeemherstelpunt. Ging er iets mis? Klik op **Back-up terugzetten...** en kies de back-up.
+Before every fix Sucking Simone makes a `.reg` backup, and by default also a system restore point. Something went wrong? Click **Restore backup...** and pick the backup.
 
-Op Linux heet dit tabblad **Restanten**. Het vindt configuratieresten van verwijderde pakketten, kapotte menu-items en snelkoppelingen, en kapotte symbolische koppelingen. Ook daar wordt eerst een back-up gemaakt.
+On Linux this tab is called **Leftovers**. It finds configuration left over from removed packages, broken menu entries and shortcuts, and broken symbolic links. A backup is made there too.
 
-> [!NOTE]
-> Registeropschoning maakt je pc zelden merkbaar sneller. Gebruik het vooral om resten van verwijderde programma's op te ruimen.
+### 4. Tools
 
-### 4. Extra hulpmiddelen
+![The Tools tab with the disk analyzer](docs/screenshots/extra.png)
 
-![Het tabblad Extra met de schijfanalyse](docs/screenshots/extra.png)
+Under **Tools** you'll find separate utilities, each on its own tab:
 
-Onder **Extra** (*Tools*) staan losse hulpmiddelen, elk op een eigen tabblad:
-
-| Tabblad | Wat je ermee doet |
+| Tab | What it does |
 |---|---|
-| **Programma's verwijderen** | Programma's verwijderen of repareren, met zoekveld. Op Windows ook Store-apps; op Linux APT-, Flatpak- en Snap-programma's. |
-| **Software-updates** | Zoekt verouderde software (via `winget` op Windows, APT/Flatpak/Snap op Linux). Werk bij wat je aanvinkt, of alles tegelijk. |
-| **Stuurprogramma's** | Overzicht van je drivers, driver-updates via Windows Update en een back-up van al je drivers. |
-| **Opstarten** | Programma's en taken die mee opstarten in- of uitschakelen. Uitschakelen is omkeerbaar, net als in Taakbeheer. |
-| **Contextmenu** | Items in het rechtermuisknopmenu van de Verkenner (of Nemo) in- of uitschakelen. |
-| **Browser-extensies** | Extensies van Chromium-browsers en Firefox bekijken en verwijderen. |
-| **Schijfanalyse** | Een mappenboom op grootte, zoals TreeSize. Kies een schijf of map, klik op **Analyseren** en zie direct wat de meeste ruimte inneemt. Mappen en bestanden gaan met één klik naar de prullenbak. Het tweede tabblad toont de verdeling per bestandssoort en de grootste bestanden. |
-| **Dubbele bestanden** | Zoekt dubbele bestanden op naam, grootte, datum en/of inhoud (SHA-256). Verwijderen gaat via de prullenbak. |
-| **Systeemherstel** | Herstelpunten (Windows) of Timeshift-momentopnamen (Linux) bekijken, maken en verwijderen. De nieuwste blijft altijd beschermd. |
-| **Schijf wissen** | Vrije ruimte veilig overschrijven, of een complete schijf die niet in gebruik is wissen. |
+| **Uninstall** | Remove or repair programs, with a search box. On Windows also Store apps; on Linux APT, Flatpak and Snap programs. |
+| **Software updates** | Finds outdated software (`winget` on Windows, APT/Flatpak/Snap on Linux). Update what you tick, or everything at once. |
+| **Drivers** | An overview of your drivers, driver updates through Windows Update and a backup of all drivers. |
+| **Startup** | Switch programs and tasks that start with Windows on or off. Switching off can be undone, just like in Task Manager. |
+| **Context menu** | Switch items in the right-click menu of Explorer (or Nemo) on or off. |
+| **Browser extensions** | View and remove extensions of Chromium browsers and Firefox. |
+| **Disk analyzer** | A folder tree by size, like TreeSize. Pick a drive or folder, click **Analyze** and see right away what takes the most space. Folders and files go to the Recycle Bin with one click. The second tab shows the split by file type and the largest files. |
+| **Duplicate files** | Finds duplicates by name, size, date and/or content (SHA-256). Removal goes through the Recycle Bin. |
+| **System restore** | View, create and delete restore points (Windows) or Timeshift snapshots (Linux). The newest one is always protected. |
+| **Drive wiper** | Securely overwrite free space, or wipe a whole drive that isn't in use. |
 
 > [!CAUTION]
-> **Schijf wissen** is onomkeerbaar. Controleer twee keer welke schijf je kiest.
+> **Drive wiper** can't be undone. Check twice which drive you pick.
 
-### 5. Opties
+### 5. Options
 
-![Het tabblad Opties](docs/screenshots/opties.png)
+![The Options tab](docs/screenshots/opties.png)
 
-Op het tabblad **Opties** (*Options*) stel je in:
+On the **Options** tab you set:
 
-- **Leeftijdsfilter**: verwijder alleen tijdelijke bestanden die ouder zijn dan 24 uur (aanbevolen), zodat programma's die nu draaien niet in de war raken.
-- **Veilig verwijderen**: bestanden eerst met nullen overschrijven. Dat is trager, maar maakt herstellen onmogelijk.
-- **Herstelpunt vóór registeropschoning**: standaard aan.
-- **Apps automatisch sluiten**: open browsers en apps sluiten zonder het eerst te vragen.
-- **Taal / Language**: Nederlands of Engels. Klik daarna op *Nu herstarten*.
-- **Uitsluitingen**: mappen en bestanden die nooit worden opgeschoond.
-- **Logboek** en **back-upmap**: zie precies wat Sucking Simone heeft gedaan.
+- **Age filter:** only delete temporary files older than 24 hours (recommended), so programs that are running now don't get confused.
+- **Secure deletion:** overwrite files with zeros first. Slower, but makes recovery impossible.
+- **Restore point before registry cleaning:** on by default.
+- **Close apps automatically:** close open browsers and apps without asking first.
+- **Language / Taal:** English or Dutch. Then click *Restart now*.
+- **Exclusions:** folders and files that are never cleaned.
+- **Log** and **backup folder:** see exactly what Sucking Simone did.
 
-### ❓ Veelgestelde vragen
+### ❓ FAQ
 
 <details>
-<summary><b>Is het veilig?</b></summary>
+<summary><b>Is it safe?</b></summary>
 
-Wat standaard aangevinkt staat, is veilig voor iedereen: tijdelijke bestanden, caches en logbestanden die Windows en je programma's zelf weer aanmaken. Je ziet altijd eerst met *Analyseren* wat er weg gaat. Bij het register wordt voor elke reparatie een back-up gemaakt.
+What's ticked by default is safe for everyone: temporary files, caches and log files that Windows and your programs create again by themselves. *Analyze* always shows first what will go. For the registry, a backup is made before every fix.
 </details>
 
 <details>
-<summary><b>Waarom vraagt het om beheerdersrechten?</b></summary>
+<summary><b>Why does it ask for administrator rights?</b></summary>
 
-Mappen zoals `C:\Windows\Temp`, de Windows Update-cache en het systeemdeel van het register zijn alleen met beheerdersrechten op te schonen. Sucking Simone maakt alleen verbinding met internet als je zelf naar software- of driver-updates zoekt.
+Folders like `C:\Windows\Temp`, the Windows Update cache and the system part of the registry can only be cleaned with administrator rights.
 </details>
 
 <details>
-<summary><b>Sommige bestanden worden overgeslagen. Waarom?</b></summary>
+<summary><b>Some files are skipped. Why?</b></summary>
 
-Bestanden die op dat moment in gebruik zijn, kunnen niet worden verwijderd. Hoeveel dat er zijn, zie je in de kolom *Resultaat*. Sluit het betreffende programma en schoon opnieuw op, of herstart je pc.
+Files that are in use at that moment can't be deleted. The *Result* column shows how many there are. Close the program in question and clean again, or restart your PC.
 </details>
 
 <details>
-<summary><b>Van welke gebruiker wordt het profiel opgeschoond?</b></summary>
+<summary><b>Whose profile is cleaned?</b></summary>
 
-Van de gebruiker die Sucking Simone start. Log je bij de UAC-melding in met een ander beheerdersaccount, dan wordt het profiel van dát account opgeschoond.
+The profile of the user who starts Sucking Simone. If you sign in with a different administrator account at the UAC prompt, the profile of *that* account is cleaned.
 </details>
+
+## 🆕 What's new
+
+### 1.1.3
+- **MIT license:** free to use, modify and redistribute, as long as the license text is included.
+- **Cleaner exe:** no local build paths in the embedded debug information anymore.
 
 <details>
-<summary><b>Waar staan mijn instellingen?</b></summary>
+<summary><b>Earlier versions (1.0 – 1.1.2)</b></summary>
 
-Op Windows in `%APPDATA%\SuckingSimone` (instellingen, logboek en register-back-ups). Op Linux in `~/.config/suckingsimone` en `~/.local/share/suckingsimone`.
+### 1.1.2
+- **English translation fix:** the button on the *Registry* tab now reads "Restore backup..." instead of "Restoring backup...".
+- **New README** with screenshots and a step-by-step guide.
+
+### 1.1.1
+- **Sharper text in the overview header:** the tagline, system info chips and status line are now drawn with ClearType.
+
+### 1.1
+- **Disk analyzer like TreeSize:** a folder tree sorted by size, with the contents of the selected folder, share bars and one-click Recycle Bin / trash.
+- **New overview screen** with clickable status cards and drive usage bars.
+- **Sort by column header** in every list (Windows).
+- **Linux:** the package now also needs `python3-gi-cairo`; apt installs it automatically.
+
+### 1.0
+- **Windows:** rewritten from PowerShell to C# (WinForms). One exe of about 1 MB that stays responsive while scanning and cleaning.
+- **Linux:** now also a `.deb` package, with a menu entry and the `suckingsimone` command.
+- Both versions in English and Dutch (*Options → Language*).
+
 </details>
 
-<details>
-<summary><b>Wat zit er bewust níet in?</b></summary>
+## 🔐 Security and privacy
 
-Een account, licentie, upgrade-schermen, nieuws, aanbiedingen en een achtergrondmonitor. Ook **cookies bewaren** en **Firefox-geschiedenis** ontbreken: daarvoor moet het programma SQLite-databases bewerken, en dat kan niet zonder extra software. In Firefox staat de geschiedenis in hetzelfde bestand als je bladwijzers, dus dat bestand blijft onaangeroerd.
-</details>
+| What | How |
+|---|---|
+| Telemetry | None. Sucking Simone only goes online when you check for software or driver updates yourself. |
+| Background | Nothing: no service, tray icon, scheduled task or automatic updater. |
+| Registry fixes | A `.reg` backup before every fix, and by default a system restore point. |
+| Deleting | Cleaning deletes for real; the disk analyzer and duplicate finder use the Recycle Bin. *Secure deletion* overwrites files with zeros first. |
+| Settings | Windows: `%APPDATA%\SuckingSimone` (settings, log and registry backups). Linux: `~/.config/suckingsimone` and `~/.local/share/suckingsimone`. |
 
-## 🛠️ Voor ontwikkelaars
+## 🚧 Known limitations
 
-| Map | Platform | Techniek |
+- **Deliberately not included:** an account, license, upgrade screens, news, offers and a background monitor.
+- **Keeping cookies** and **Firefox history** are missing: they would require editing SQLite databases, which isn't possible without extra software. Firefox keeps history in the same file as your bookmarks, so that file is left alone.
+- **Registry cleaning** rarely makes a PC noticeably faster. Use it mainly to clear out leftovers of removed programs.
+- The Windows exe isn't code-signed yet, so SmartScreen warns the first time (see [Getting started](#-getting-started)).
+
+## 🔨 Building from source
+
+| Folder | Platform | Technology |
 |---|---|---|
 | [`windows/`](windows/) | Windows 10/11 | C# + WinForms (.NET Framework 4.8) |
 | [`linux/`](linux/) | Linux Mint / Ubuntu | Python 3 + GTK3 |
 
-**Windows bouwen** (vereist de [.NET SDK](https://dotnet.microsoft.com/download) 8 of nieuwer):
+**Windows** (needs the [.NET SDK](https://dotnet.microsoft.com/download) 8 or newer):
 
 ```powershell
 cd windows
 dotnet build -c Release
 ```
 
-**Linux-pakket bouwen:**
+**Linux package:**
 
 ```bash
 cd linux
 python3 bouw-deb.py 1.1
 ```
 
-Meer over de opbouw van de code, testopties en de bestanden per map staat in [`windows/LEESMIJ.md`](windows/LEESMIJ.md) en [`linux/LEESMIJ.md`](linux/LEESMIJ.md).
+More on the code layout, test options and files per folder is in [`windows/LEESMIJ.md`](windows/LEESMIJ.md) and [`linux/LEESMIJ.md`](linux/LEESMIJ.md) (Dutch).
 
-## 📜 Licentie
+## 📜 License
 
-Sucking Simone valt onder de [MIT-licentie](LICENSE). Je mag de code gebruiken, aanpassen en verder verspreiden, ook commercieel, zolang de licentietekst erbij blijft. Er is geen garantie: gebruik is op eigen risico.
+Sucking Simone is released under the **MIT license**. See [`LICENSE`](LICENSE) for the full text. You may use, change and redistribute the code, also commercially, as long as the license text is included. There is no warranty: use at your own risk.
 
 ---
 
-## In English
+## 🇳🇱 Nederlands
 
-**Sucking Simone** is an open, bloat-free alternative to CCleaner for Windows 10/11 and Linux Mint / Ubuntu. No account, no license, no ads, no telemetry, no background service.
+**Sucking Simone** zuigt al je rommel weg: een open, bloatware-vrij alternatief voor CCleaner, voor Windows 10/11 en Linux Mint / Ubuntu. Geen account, licentie, reclame, telemetrie of achtergronddienst. Het programma volgt de taal van je systeem; wisselen kan onder **Opties → Taal**.
 
-**Install:** download `SuckingSimone.exe` (Windows) or the `.deb` package (Linux) from [Releases](https://github.com/jmsuos/SuckingSimone/releases/latest). On Windows, double-click the exe and accept the UAC prompt; if SmartScreen appears, click *More info* → **Run anyway**. On Linux, run `sudo apt install ./suckingsimone_1.1_all.deb` and start it from the menu as a normal user.
+### 📦 Downloaden
+- **Windows:** download `SuckingSimone.exe` bij [Releases](https://github.com/jmsuos/SuckingSimone/releases/latest), dubbelklik en klik bij de UAC-melding op **Ja**. Er is niets te installeren. Zie je *"Windows heeft uw pc beschermd"*? Klik op *Meer informatie* → **Toch uitvoeren**.
+- **Linux:** download het `.deb`-pakket bij [release 1.1](https://github.com/jmsuos/SuckingSimone/releases/tag/v1.1), installeer met `sudo apt install ./suckingsimone_1.1_all.deb` en start het vanuit het menu als gewone gebruiker.
 
-**Quick guide:**
+### 🚀 Aan de slag
+1. **Overzicht:** klik op *Snelle controle uitvoeren* om rommel, opstartprogramma's, updates en het laatste herstelpunt te zien.
+2. **Opschonen:** vink links aan wat weg mag, klik op *Analyseren* en daarna op *Opschonen*. Bestanden worden echt verwijderd, niet naar de prullenbak verplaatst.
+3. **Register** (Windows) / **Restanten** (Linux): *Zoeken naar problemen*, lijst nakijken, *Geselecteerde oplossen*. Voor elke reparatie wordt een back-up gemaakt.
+4. **Extra:** programma's verwijderen, software-updates, stuurprogramma's, opstarten, contextmenu, browserextensies, schijfanalyse, dubbele bestanden, systeemherstel en schijf wissen.
+5. **Opties:** leeftijdsfilter, veilig verwijderen, herstelpunt vóór registeropschoning, uitsluitingen, logboek en taal.
 
-1. **Overview**: click *Run quick check* to see junk, startup programs, updates and the last restore point. Click a card to jump to that section, or *Clean up junk* to clean right away.
-2. **Clean**: tick what you want to clean on the left, click *Analyze* to see what it frees up, then *Clean*. Files are deleted for real, not moved to the Recycle Bin.
-3. **Registry** (Windows) / **Leftovers** (Linux): *Scan for issues*, review the list, then *Fix selected*. A backup is made before every fix.
-4. **Tools**: uninstall programs, software updates, drivers, startup, context menu, browser extensions, a TreeSize-style disk analyzer, duplicate finder, system restore and drive wiper.
-5. **Options**: age filter for temp files, secure deletion, restore point before registry fixes, exclusions, log, and **Language / Taal**.
+Meer over de code staat in [`windows/LEESMIJ.md`](windows/LEESMIJ.md) en [`linux/LEESMIJ.md`](linux/LEESMIJ.md).
 
-**License:** [MIT](LICENSE). Provided as is, without warranty.
+### 📜 Licentie
+[MIT](LICENSE). Je mag de code gebruiken, aanpassen en verder verspreiden, zolang de licentietekst erbij blijft. Geen garantie: gebruik op eigen risico.
 
 <div align="center">
+
 <br>
+
 <img src="windows/SuckingSimone.png" alt="" width="64">
-<br>
-<sub>Gemaakt zonder bloat · Made without bloat</sub>
+
+<sub>Copyright © 2026 J.M. Suos · [MIT license](LICENSE)</sub>
+
 </div>
