@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logo.png" alt="Sucking Simone" width="260">
+<img src="docs/readme/logo.png" alt="Sucking Simone" width="200">
 
 # Sucking Simone
 
@@ -76,7 +76,9 @@ The full source code is in this repository. You can check for yourself what the 
 </tr>
 </table>
 
-![The Sucking Simone overview](docs/screenshots/overzicht.png)
+<p align="center">
+  <img src="docs/readme/screenshot.png" alt="Sucking Simone: the overview after a quick check" width="100%">
+</p>
 
 ## 📦 Download
 
@@ -112,7 +114,11 @@ The app follows your system language. Change it under **Options → Language**, 
 
 ## 🧭 Features
 
-The screenshots below are from the Windows version in English. The Linux version has the same layout and the same buttons.
+<p align="center">
+  <img src="docs/readme/banner-wide.jpg" alt="" width="100%">
+</p>
+
+This guide follows the Windows version in English. The Linux version has the same layout and the same buttons.
 
 ### 1. Overview
 
@@ -125,8 +131,6 @@ When it starts, Sucking Simone opens on the **Overview**, which shows at a glanc
 Under **Storage** you see how much space is left on each drive.
 
 ### 2. Clean
-
-![The Clean tab](docs/screenshots/opschonen.png)
 
 On the **Clean** tab you decide what may go.
 
@@ -144,8 +148,6 @@ On the **Clean** tab you decide what may go.
 
 ### 3. Registry (Windows) or Leftovers (Linux)
 
-![The Registry tab](docs/screenshots/register.png)
-
 Programs often leave references behind after they are removed. The **Registry** tab cleans those up.
 
 1. Tick which kinds of references to check on the left. *Windows services* is off by default: only switch it on if you know what you're doing.
@@ -157,8 +159,6 @@ Before every fix Sucking Simone makes a `.reg` backup, and by default also a sys
 On Linux this tab is called **Leftovers**. It finds configuration left over from removed packages, broken menu entries and shortcuts, and broken symbolic links. A backup is made there too.
 
 ### 4. Tools
-
-![The Tools tab with the disk analyzer](docs/screenshots/extra.png)
 
 Under **Tools** you'll find separate utilities, each on its own tab:
 
@@ -179,8 +179,6 @@ Under **Tools** you'll find separate utilities, each on its own tab:
 > **Drive wiper** can't be undone. Check twice which drive you pick.
 
 ### 5. Options
-
-![The Options tab](docs/screenshots/opties.png)
 
 On the **Options** tab you set:
 
@@ -295,6 +293,10 @@ Sucking Simone is released under the **MIT license**. See [`LICENSE`](LICENSE) f
 
 ## 🇳🇱 Nederlands
 
+<p align="center">
+  <img src="docs/readme/banner.jpg" alt="" width="100%">
+</p>
+
 **Sucking Simone** zuigt al je rommel weg: een open, bloatware-vrij alternatief voor CCleaner, voor Windows 10/11 en Linux Mint / Ubuntu. Geen account, licentie, reclame, telemetrie of achtergronddienst. Het programma volgt de taal van je systeem; wisselen kan onder **Opties → Taal**.
 
 ### 📦 Downloaden
@@ -317,7 +319,7 @@ Meer over de code staat in [`windows/LEESMIJ.md`](windows/LEESMIJ.md) en [`linux
 
 <br>
 
-<img src="windows/SuckingSimone.png" alt="" width="64">
+<img src="docs/readme/logo.png" alt="" width="64">
 
 <sub>Copyright © 2026 J.M. Suos · [MIT license](LICENSE)</sub>
 
